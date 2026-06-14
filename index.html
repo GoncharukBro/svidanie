@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Один важный вопрос…</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Nunito:ital,wght@0,400;0,600;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================================
+   ПАЛИТРА И ТОКЕНЫ
+   ========================================================================= */
+:root{
+  --rose:#FF6F9C;
+  --coral:#FF8E72;
+  --lav:#9B7BE0;
+  --plum:#3A1E4D;
+  --cream:#FFF4F7;
+  --glass:rgba(255,255,255,.22);
+  --glass-line:rgba(255,255,255,.5);
+  --yes1:#FF4D7D;
+  --yes2:#FF9152;
+  --shadow:0 18px 50px rgba(58,30,77,.28);
+  --display:'Unbounded',system-ui,sans-serif;
+  --body:'Nunito',system-ui,sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+html{background:#FFB3C9;scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar{display:none;width:0;height:0}
+body{
+  font-family:var(--body);
+  color:var(--plum);
+  overflow-x:hidden;overflow-y:auto;
+  scrollbar-width:none;-ms-overflow-style:none;
+  background:transparent;
+  position:relative;
+}
+body::-webkit-scrollbar{display:none}
+#bg{position:fixed;inset:0;z-index:-1;
+  background:linear-gradient(160deg,#FFB3C9 0%,#FF9A8B 38%,#C49CE0 100%)}
+
+/* Мягкое дышащее свечение поверх градиента */
+body::before{
+  content:"";position:fixed;inset:-30%;z-index:0;
+  background:
+    radial-gradient(40% 40% at 20% 25%, rgba(255,255,255,.45), transparent 70%),
+    radial-gradient(45% 45% at 85% 80%, rgba(155,123,224,.4), transparent 70%);
+  animation:drift 16s ease-in-out infinite alternate;
+}
+@keyframes drift{from{transform:translate(-3%,-2%) scale(1)}to{transform:translate(3%,2%) scale(1.08)}}
+
+/* Парящие сердечки на фоне */
+#sky{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.float{position:absolute;bottom:-40px;font-size:22px;opacity:0;will-change:transform,opacity;
+  animation:rise linear infinite}
+@keyframes rise{
+  0%{transform:translateY(0) rotate(0);opacity:0}
+  12%{opacity:.85}
+  100%{transform:translateY(-115vh) rotate(220deg);opacity:0}
+}
+
+/* =========================================================================
+   СЦЕНА
+   ========================================================================= */
+#stage{position:relative;z-index:2;min-height:100vh;min-height:100dvh;overflow:hidden;display:flex;align-items:center;align-items:safe center;justify-content:center;padding:24px}
+.screen{
+  position:absolute;width:min(560px,92vw);text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+  opacity:0;transform:translateY(22px) scale(.98);pointer-events:none;
+  transition:opacity .6s ease,transform .6s cubic-bezier(.2,.9,.25,1.4);
+}
+.screen.on{opacity:1;transform:none;pointer-events:auto;position:relative}
+
+.eyebrow{font-family:var(--body);font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  font-size:.72rem;color:#fff;opacity:.92;text-shadow:0 2px 8px rgba(58,30,77,.35)}
+h1{font-family:var(--display);font-weight:900;line-height:1.04;color:#fff;
+  font-size:clamp(2rem,7.5vw,3.4rem);text-shadow:0 6px 24px rgba(58,30,77,.32)}
+.lead{font-weight:700;font-size:clamp(1rem,4.2vw,1.25rem);color:#fff;
+  max-width:30ch;text-shadow:0 2px 10px rgba(58,30,77,.3)}
+
+/* Кнопки */
+.btn{font-family:var(--display);font-weight:700;border:none;cursor:pointer;
+  border-radius:999px;padding:16px 34px;font-size:1.05rem;color:#fff;
+  background:linear-gradient(135deg,var(--yes1),var(--yes2));
+  box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease;
+  will-change:transform}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+.choices{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}
+#yesBtn{transform-origin:center;max-width:90vw;
+  transition:padding .35s cubic-bezier(.2,.9,.25,1.5),font-size .35s cubic-bezier(.2,.9,.25,1.5),box-shadow .3s}
+#noBtn{
+  font-family:var(--display);font-weight:700;cursor:pointer;border-radius:999px;
+  padding:14px 30px;font-size:1.02rem;color:var(--plum);white-space:nowrap;
+  background:rgba(255,255,255,.78);border:2px solid rgba(255,255,255,.9);
+  box-shadow:0 8px 22px rgba(58,30,77,.18);
+  transition:transform .22s cubic-bezier(.3,1.4,.5,1),opacity .3s, padding .25s, font-size .25s;
+  will-change:left,top,transform;z-index:20;
+}
+
+.counter{min-height:1.4em;font-weight:800;color:#fff;opacity:.95;font-size:.95rem;
+  text-shadow:0 2px 8px rgba(58,30,77,.3);transition:opacity .3s}
+.quip{font-weight:700;font-style:italic;font-size:.9rem;color:#fff;opacity:.9;min-height:1.2em}
+
+/* Финальная карточка */
+.card{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1.5px solid var(--glass-line);border-radius:26px;padding:26px 24px;
+  box-shadow:var(--shadow);width:min(420px,90vw);text-align:left;color:#fff;
+}
+.card h2{font-family:var(--display);font-weight:700;font-size:1.15rem;margin-bottom:14px;text-align:center}
+.row{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.25)}
+.row:first-of-type{border-top:none}
+.row .ico{font-size:1.3rem;line-height:1.3}
+.row .k{font-weight:800;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.row .v{font-weight:700;font-size:1.02rem}
+.note{margin-top:14px;font-weight:700;font-style:italic;text-align:center;opacity:.95;line-height:1.45}
+
+.replay{background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.5);
+  color:#fff;font-family:var(--body);font-weight:800;border-radius:999px;
+  padding:10px 22px;cursor:pointer;font-size:.9rem;transition:transform .15s}
+.replay:hover{transform:translateY(-2px)}
+
+/* Звук */
+#sound{position:fixed;top:16px;right:16px;z-index:40;width:44px;height:44px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.5);background:rgba(255,255,255,.2);color:#fff;
+  font-size:1.1rem;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px)}
+
+/* Персонаж */
+.mascot{width:clamp(140px,38vw,190px);height:auto;filter:drop-shadow(0 12px 24px rgba(58,30,77,.3));
+  animation:bob 3s ease-in-out infinite;cursor:pointer;user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.mascot:hover{filter:drop-shadow(0 12px 24px rgba(58,30,77,.3)) drop-shadow(0 0 16px rgba(255,120,170,.7))}
+.mascot.booped{animation:boop .5s cubic-bezier(.3,1.5,.5,1)}
+.mascot.booped .blush{opacity:1}
+@keyframes boop{
+  0%{transform:scale(1,1)}
+  25%{transform:scale(1.22,.8)}
+  50%{transform:scale(.86,1.16)}
+  72%{transform:scale(1.08,.94)}
+  100%{transform:scale(1,1)}
+}
+.boop-heart{position:fixed;z-index:35;pointer-events:none;will-change:transform,opacity;
+  transition:transform .8s cubic-bezier(.2,.7,.3,1),opacity .85s ease}
+.boop-pop{position:fixed;z-index:35;pointer-events:none;font-family:var(--display);font-weight:700;
+  color:#fff;font-size:1rem;text-shadow:0 2px 8px rgba(58,30,77,.4);white-space:nowrap;
+  transition:transform .9s ease,opacity .9s ease;will-change:transform,opacity}
+.mascot .mouth{display:none}
+.mascot[data-mood="happy"]   .m-happy{display:block}
+.mascot[data-mood="worried"] .m-worried{display:block}
+.mascot[data-mood="plead"]   .m-plead{display:block}
+.mascot[data-mood="sad"]     .m-sad{display:block}
+.mascot[data-mood="cry"]     .m-cry{display:block}
+.mascot[data-mood="love"]    .m-love{display:block}
+.mascot .tears{opacity:0;transition:opacity .3s}
+.mascot[data-mood="cry"] .tears{opacity:1}
+.mascot .blush{opacity:0;transition:opacity .3s}
+.mascot[data-mood="plead"] .blush,.mascot[data-mood="love"] .blush{opacity:1}
+.mascot[data-mood="love"]{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+#confetti{position:fixed;inset:0;z-index:30;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important}
+  .screen{transition:opacity .2s ease}
+  #noBtn{transition:opacity .2s}
+}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div id="sky"></div>
+<button id="sound" aria-label="Звук вкл/выкл">🔊</button>
+<canvas id="confetti"></canvas>
+
+<div id="stage">
+
+  <!-- ЭКРАН 1 -->
+  <section class="screen on" id="s1">
+    <svg class="mascot" data-mood="happy" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <linearGradient id="heartg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FF8FB1"/><stop offset="1" stop-color="#FF4D7D"/>
+        </linearGradient>
+      </defs>
+      <path d="M100 178C40 138 18 104 18 72 18 44 40 26 64 26c16 0 28 8 36 22 8-14 20-22 36-22 24 0 46 18 46 46 0 32-22 66-82 106Z" fill="url(#heartg)"/>
+      <ellipse class="blush" cx="62" cy="104" rx="12" ry="8" fill="#FF3D6E" opacity="0"/>
+      <ellipse class="blush" cx="138" cy="104" rx="12" ry="8" fill="#FF3D6E" opacity="0"/>
+      <circle cx="74" cy="86" r="13" fill="#fff"/><circle cx="126" cy="86" r="13" fill="#fff"/>
+      <circle cx="76" cy="88" r="6.5" fill="#3A1E4D"/><circle cx="124" cy="88" r="6.5" fill="#3A1E4D"/>
+      <circle cx="78.5" cy="85.5" r="2.2" fill="#fff"/><circle cx="126.5" cy="85.5" r="2.2" fill="#fff"/>
+      <g class="tears"><path d="M64 96c-5 8-9 13-9 18a9 9 0 0018 0c0-5-4-10-9-18Z" fill="#7FD3FF"/>
+        <path d="M136 96c-5 8-9 13-9 18a9 9 0 0018 0c0-5-4-10-9-18Z" fill="#7FD3FF"/></g>
+      <path class="mouth m-happy" d="M82 118q18 18 36 0" stroke="#3A1E4D" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="mouth m-worried" d="M84 122q16 -8 32 0" stroke="#3A1E4D" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse class="mouth m-plead" cx="100" cy="122" rx="8" ry="9" fill="#3A1E4D"/>
+      <path class="mouth m-sad" d="M84 126q16 -14 32 0" stroke="#3A1E4D" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="mouth m-cry" d="M86 124q14 -16 28 0q-14 10 -28 0Z" fill="#3A1E4D"/>
+      <path class="mouth m-love" d="M78 116q22 26 44 0q-22 22 -44 0Z" fill="#fff"/>
+    </svg>
+    <p class="eyebrow">псст, иди сюда</p>
+    <h1>У меня есть один важный вопрос…</h1>
+    <p class="lead">Совсем коротенький. Обещаю, это не больно 😌</p>
+    <button class="btn" id="go">Я готова 💌</button>
+  </section>
+
+  <!-- ЭКРАН 2 -->
+  <section class="screen" id="s2">
+    <svg class="mascot" data-mood="happy" viewBox="0 0 200 200" aria-hidden="true" id="mascot2">
+      <path d="M100 178C40 138 18 104 18 72 18 44 40 26 64 26c16 0 28 8 36 22 8-14 20-22 36-22 24 0 46 18 46 46 0 32-22 66-82 106Z" fill="url(#heartg)"/>
+      <ellipse class="blush" cx="62" cy="104" rx="12" ry="8" fill="#FF3D6E" opacity="0"/>
+      <ellipse class="blush" cx="138" cy="104" rx="12" ry="8" fill="#FF3D6E" opacity="0"/>
+      <circle cx="74" cy="86" r="13" fill="#fff"/><circle cx="126" cy="86" r="13" fill="#fff"/>
+      <circle cx="76" cy="88" r="6.5" fill="#3A1E4D"/><circle cx="124" cy="88" r="6.5" fill="#3A1E4D"/>
+      <circle cx="78.5" cy="85.5" r="2.2" fill="#fff"/><circle cx="126.5" cy="85.5" r="2.2" fill="#fff"/>
+      <g class="tears"><path d="M64 96c-5 8-9 13-9 18a9 9 0 0018 0c0-5-4-10-9-18Z" fill="#7FD3FF"/>
+        <path d="M136 96c-5 8-9 13-9 18a9 9 0 0018 0c0-5-4-10-9-18Z" fill="#7FD3FF"/></g>
+      <path class="mouth m-happy" d="M82 118q18 18 36 0" stroke="#3A1E4D" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="mouth m-worried" d="M84 122q16 -8 32 0" stroke="#3A1E4D" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse class="mouth m-plead" cx="100" cy="122" rx="8" ry="9" fill="#3A1E4D"/>
+      <path class="mouth m-sad" d="M84 126q16 -14 32 0" stroke="#3A1E4D" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="mouth m-cry" d="M86 124q14 -16 28 0q-14 10 -28 0Z" fill="#3A1E4D"/>
+      <path class="mouth m-love" d="M78 116q22 26 44 0q-22 22 -44 0Z" fill="#fff"/>
+    </svg>
+    <h1 id="question">Пойдёшь со мной на свидание?</h1>
+    <div class="quip" id="quip"></div>
+    <div class="choices">
+      <button class="btn" id="yesBtn">Да! 🥰</button>
+      <button id="noBtn">Нет</button>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 3 -->
+  <section class="screen" id="s3">
+    <svg class="mascot" data-mood="love" viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M100 178C40 138 18 104 18 72 18 44 40 26 64 26c16 0 28 8 36 22 8-14 20-22 36-22 24 0 46 18 46 46 0 32-22 66-82 106Z" fill="url(#heartg)"/>
+      <ellipse class="blush" cx="62" cy="104" rx="12" ry="8" fill="#FF3D6E"/>
+      <ellipse class="blush" cx="138" cy="104" rx="12" ry="8" fill="#FF3D6E"/>
+      <path d="M74 80l4 8 8 1-6 6 2 9-8-5-8 5 2-9-6-6 8-1z" fill="#fff"/>
+      <path d="M126 80l4 8 8 1-6 6 2 9-8-5-8 5 2-9-6-6 8-1z" fill="#fff"/>
+      <path class="mouth m-love" d="M78 116q22 26 44 0q-22 22 -44 0Z" fill="#fff" style="display:block"/>
+    </svg>
+    <p class="eyebrow">официально подтверждено ✨</p>
+    <h1 id="celebrate">ДА! 🎉</h1>
+    <div class="card">
+      <h2 id="cardTitle">Наше свидание</h2>
+      <div class="row"><span class="ico">🗓️</span><div><div class="k">Когда</div><div class="v" id="vWhen"></div></div></div>
+      <div class="row"><span class="ico">📍</span><div><div class="k">Где</div><div class="v" id="vWhere"></div></div></div>
+      <div class="row"><span class="ico">🕖</span><div><div class="k">Во сколько</div><div class="v" id="vTime"></div></div></div>
+      <p class="note" id="vNote"></p>
+    </div>
+    <button class="replay" id="replay">↺ Ещё разок</button>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================================
+   ✏️  НАСТРОЙ ПОД СЕБЯ — поменяй значения ниже
+   ========================================================================= */
+const CONFIG = {
+  recipientName: "",                       // имя того, кого приглашаешь (можно оставить пустым)
+  question:  "Пойдёшь со мной на свидание?",
+  when:  "В эту субботу",
+  where: "Уютная кофейня на углу ☕",
+  time:  "в 19:00",
+  note:  "Я уже считаю часы. Не могу дождаться 💕",
+  startMuted: false                        // true — стартовать без звука
+};
+/* ===================================================================== */
+
+// Если указано имя — подставим в вопрос
+if (CONFIG.recipientName) {
+  CONFIG.question = CONFIG.recipientName + ", пойдёшь со мной на свидание?";
+}
+document.getElementById('question').textContent = CONFIG.question;
+document.getElementById('vWhen').textContent  = CONFIG.when;
+document.getElementById('vWhere').textContent = CONFIG.where;
+document.getElementById('vTime').textContent  = CONFIG.time;
+document.getElementById('vNote').textContent  = CONFIG.note;
+
+/* ---- Парящие сердечки ---- */
+const sky = document.getElementById('sky');
+const hearts = ['💖','💗','💓','💕','🩷','✨','💞'];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function spawnHearts(n){
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');
+    s.className='float';s.textContent=hearts[(Math.random()*hearts.length)|0];
+    s.style.left=Math.random()*100+'vw';
+    s.style.fontSize=(14+Math.random()*22)+'px';
+    s.style.animationDuration=(7+Math.random()*7)+'s';
+    s.style.animationDelay=(Math.random()*8)+'s';
+    sky.appendChild(s);
+  }
+}
+spawnHearts(reduce?6:18);
+
+/* ---- Звук (Web Audio, генерируем тоны) ---- */
+let actx=null, muted=CONFIG.startMuted;
+const soundBtn=document.getElementById('sound');
+soundBtn.textContent=muted?'🔇':'🔊';
+function ensureAudio(){ if(!actx){ try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } if(actx&&actx.state==='suspended')actx.resume(); }
+function beep(freq,dur=0.12,type='sine',vol=0.06){
+  if(muted||!actx)return;
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.value=freq;o.connect(g);g.connect(actx.destination);
+  g.gain.setValueAtTime(vol,actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);
+  o.start();o.stop(actx.currentTime+dur);
+}
+function chord(freqs,dur=0.5){ freqs.forEach((f,i)=>setTimeout(()=>beep(f,dur,'triangle',0.07),i*90)); }
+soundBtn.addEventListener('click',()=>{muted=!muted;soundBtn.textContent=muted?'🔇':'🔊';ensureAudio();if(!muted)beep(660,.1);});
+
+/* ---- Переключение экранов ---- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+document.getElementById('go').addEventListener('click',()=>{ensureAudio();beep(523,.1);beep(784,.12);show('s2');});
+
+/* ---- «Боп» по сердечку: пружинит, брызгает сердечками и пищит ---- */
+const boopWords=["боп!","хи-хи!","ой!","щекотно 😖","ня!","ещё! 💕","🙈","ммм 😊"];
+const boopEmojis=['💖','💗','💕','✨','🩷','💞','⭐','💓'];
+const boopTimers=new WeakMap();
+function boop(el){
+  ensureAudio();
+  // пружинка (перезапускаем анимацию, чтобы работала и при частых тыках)
+  el.classList.remove('booped'); void el.offsetWidth; el.classList.add('booped');
+  clearTimeout(boopTimers.get(el));
+  boopTimers.set(el, setTimeout(()=>el.classList.remove('booped'),520));
+  // звук «боп» (две восходящие нотки со случайной высотой)
+  const base=360+Math.random()*140;
+  beep(base,.07,'sine',0.06); setTimeout(()=>beep(base*1.7,.09,'sine',0.06),55);
+  // фонтанчик мини-сердечек из центра
+  const r=el.getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+r.height*0.45;
+  const n=reduce?5:11;
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');
+    s.className='boop-heart';
+    s.textContent=boopEmojis[(Math.random()*boopEmojis.length)|0];
+    s.style.left=cx+'px';s.style.top=cy+'px';
+    s.style.fontSize=(14+Math.random()*16)+'px';
+    s.style.transform='translate(-50%,-50%) scale(.4)';
+    document.body.appendChild(s);
+    const ang=Math.random()*Math.PI*2, dist=55+Math.random()*95;
+    const dx=Math.round(Math.cos(ang)*dist), dy=Math.round(Math.sin(ang)*dist-20);
+    const ox=(dx>=0?'+ '+dx:'- '+(-dx))+'px', oy=(dy>=0?'+ '+dy:'- '+(-dy))+'px';
+    requestAnimationFrame(()=>{
+      s.style.transform='translate(calc(-50% '+ox+'), calc(-50% '+oy+')) scale(1.1) rotate('+(Math.random()*60-30)+'deg)';
+      s.style.opacity='0';
+    });
+    setTimeout(()=>s.remove(),900);
+  }
+  // изредка — всплывающее словечко
+  if(!reduce && Math.random()<0.75){
+    const w=document.createElement('span');w.className='boop-pop';
+    w.textContent=boopWords[(Math.random()*boopWords.length)|0];
+    w.style.left=cx+'px';w.style.top=(r.top+8)+'px';
+    w.style.transform='translate(-50%,0) scale(.8)';
+    document.body.appendChild(w);
+    requestAnimationFrame(()=>{w.style.transform='translate(-50%,-62px) scale(1.1)';w.style.opacity='0';});
+    setTimeout(()=>w.remove(),960);
+  }
+}
+document.querySelectorAll('.mascot').forEach(m=>{
+  m.addEventListener('click',()=>boop(m));
+  m.addEventListener('touchstart',e=>{e.preventDefault();boop(m);},{passive:false});
+});
+
+/* ---- Логика кнопки «Нет» ---- */
+const noBtn=document.getElementById('noBtn');
+const yesBtn=document.getElementById('yesBtn');
+const mascot=document.getElementById('mascot2');
+const quipEl=document.getElementById('quip');
+
+const noTexts=["Нет","Точно?","Уверена?","Подумай ещё раз","Ну пожааалуйста 🥺","Я буду скучать…","Ты разбиваешь мне сердце 💔","Последний шанс!","П-пожалуйста…"];
+const quips=["Хорошая попытка 😏","Не уйдёт 🏃‍♀️","Серьёзно? 🙃","Упорство — это даже мило","Кнопка прокачала кардио 🏅","Это судьба, не сопротивляйся ✨","Почти… но снова мимо 😄","Окей, ты настойчивая 😅"];
+const moods=["happy","worried","worried","plead","plead","sad","sad","cry","cry"];
+
+let dodges=0;
+let fixedMode=false;
+let yesScale=1;
+
+function moveNo(){
+  dodges++;
+  ensureAudio(); beep(300+Math.random()*120,.07,'square',0.05);
+
+  // первый уворот — переводим в fixed, чтобы вёрстка не прыгала
+  if(!fixedMode){
+    const r=noBtn.getBoundingClientRect();
+    noBtn.style.position='fixed';noBtn.style.left=r.left+'px';noBtn.style.top=r.top+'px';
+    fixedMode=true;
+  }
+
+  // текст «Нет» и настроение героя
+  noBtn.textContent=noTexts[Math.min(dodges,noTexts.length-1)];
+  mascot.dataset.mood=moods[Math.min(dodges,moods.length-1)];
+  quipEl.textContent=quips[(dodges-1)%quips.length];
+
+  // «Да» растёт по-настоящему (раздвигает вёрстку, ничего не загораживает), «Нет» сжимается
+  yesScale=Math.min(yesScale+0.09,1.7);
+  yesBtn.style.fontSize=(1.05*yesScale).toFixed(2)+'rem';
+  yesBtn.style.padding=(16*yesScale).toFixed(0)+'px '+(34*yesScale).toFixed(0)+'px';
+  const shrink=Math.max(1-dodges*0.07,0.45);
+  noBtn.style.transform='scale('+shrink+')';
+  noBtn.style.opacity=Math.max(1-dodges*0.06,0.5);
+
+  // прыжок в случайную точку в пределах экрана
+  const bw=noBtn.offsetWidth, bh=noBtn.offsetHeight;
+  const padX=Math.max(16,bw*0.2), padY=70;
+  const x=padX+Math.random()*(window.innerWidth -bw-padX*2);
+  const y=padY+Math.random()*(window.innerHeight-bh-padY*2);
+  noBtn.style.left=x+'px';noBtn.style.top=y+'px';
+
+  // финал: кнопка сдаётся и убегает совсем
+  if(dodges>=noTexts.length){
+    noBtn.style.transition='transform .5s ease, opacity .5s ease, top .6s ease';
+    noBtn.style.transform='scale(.2) rotate(40deg)';
+    noBtn.style.opacity='0';noBtn.style.top=(window.innerHeight+80)+'px';
+    quipEl.textContent='Остался только один разумный вариант 😌';
+    setTimeout(()=>{noBtn.style.display='none';},650);
+  }
+}
+
+['mouseenter','pointerenter','pointerdown','focus'].forEach(ev=>noBtn.addEventListener(ev,moveNo));
+noBtn.addEventListener('touchstart',e=>{e.preventDefault();moveNo();},{passive:false});
+noBtn.addEventListener('click',e=>{e.preventDefault();moveNo();});
+
+// На десктопе кнопка убегает уже при приближении курсора
+document.addEventListener('mousemove',e=>{
+  if(!fixedMode||noBtn.style.display==='none')return;
+  const r=noBtn.getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+r.height/2;
+  const d=Math.hypot(e.clientX-cx,e.clientY-cy);
+  if(d<110)moveNo();
+});
+
+/* ---- «Да!» → праздник ---- */
+yesBtn.addEventListener('click',()=>{
+  ensureAudio();
+  chord([523,659,784,1047],.5);     // до-мажор арпеджио
+  show('s3');
+  spawnHearts(reduce?6:24);
+  if(!reduce)burstConfetti();
+});
+
+document.getElementById('replay').addEventListener('click',()=>{
+  // сброс
+  dodges=0;fixedMode=false;yesScale=1;
+  noBtn.style=''; noBtn.textContent='Нет'; noBtn.style.display='';
+  yesBtn.style.transform='';yesBtn.style.fontSize='';yesBtn.style.padding='';mascot.dataset.mood='happy';
+  quipEl.textContent='';
+  show('s1');
+});
+
+/* ---- Конфетти ---- */
+const cv=document.getElementById('confetti'),cx2=cv.getContext('2d');
+let parts=[],raf=null;
+function size(){cv.width=innerWidth;cv.height=innerHeight;}
+size();addEventListener('resize',size);
+const cc=['#FF4D7D','#FF9152','#9B7BE0','#FFD166','#7FD3FF','#fff'];
+function burstConfetti(){
+  parts=[];
+  for(let i=0;i<160;i++){
+    parts.push({
+      x:innerWidth/2+(Math.random()-0.5)*120,
+      y:innerHeight/2,
+      vx:(Math.random()-0.5)*14,
+      vy:Math.random()*-16-4,
+      g:0.35+Math.random()*0.2,
+      s:6+Math.random()*8,
+      rot:Math.random()*6,
+      vr:(Math.random()-0.5)*0.4,
+      c:cc[(Math.random()*cc.length)|0],
+      heart:Math.random()<0.3,
+      life:1
+    });
+  }
+  if(!raf)tick();
+  setTimeout(()=>{ // вторая волна для пышности
+    for(let i=0;i<90;i++)parts.push({x:Math.random()*innerWidth,y:-20,vx:(Math.random()-0.5)*4,vy:Math.random()*4+2,g:0.18,s:6+Math.random()*7,rot:Math.random()*6,vr:(Math.random()-0.5)*0.3,c:cc[(Math.random()*cc.length)|0],heart:Math.random()<0.4,life:1});
+  },350);
+}
+function tick(){
+  cx2.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{
+    p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+    if(p.y>innerHeight*0.62)p.life-=0.012;
+    cx2.save();cx2.translate(p.x,p.y);cx2.rotate(p.rot);
+    cx2.globalAlpha=Math.max(p.life,0);cx2.fillStyle=p.c;
+    if(p.heart){
+      const s=p.s/10;cx2.beginPath();
+      cx2.moveTo(0,3*s);cx2.bezierCurveTo(0,-2*s,-6*s,-2*s,-6*s,3*s);
+      cx2.bezierCurveTo(-6*s,7*s,0,9*s,0,12*s);
+      cx2.bezierCurveTo(0,9*s,6*s,7*s,6*s,3*s);
+      cx2.bezierCurveTo(6*s,-2*s,0,-2*s,0,3*s);cx2.fill();
+    } else { cx2.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); }
+    cx2.restore();
+  });
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+40);
+  if(parts.length){raf=requestAnimationFrame(tick);}else{cx2.clearRect(0,0,cv.width,cv.height);raf=null;}
+}
+</script>
+</body>
+</html>
