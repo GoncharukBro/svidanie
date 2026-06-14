@@ -206,9 +206,9 @@ h1{font-family:var(--display);font-weight:900;line-height:1.04;color:#fff;
       <path class="mouth m-cry" d="M86 124q14 -16 28 0q-14 10 -28 0Z" fill="#3A1E4D"/>
       <path class="mouth m-love" d="M78 116q22 26 44 0q-22 22 -44 0Z" fill="#fff"/>
     </svg>
-    <p class="eyebrow">псст, иди сюда</p>
+    <p class="eyebrow" id="greeting">псст, иди сюда</p>
     <h1>У меня есть один важный вопрос…</h1>
-    <p class="lead">Совсем коротенький. Обещаю, это не больно 😌</p>
+    <p class="lead" id="introLead">Совсем коротенький. Обещаю, это не больно 😌</p>
     <button class="btn" id="go">Я готова 💌</button>
   </section>
 
@@ -267,7 +267,8 @@ h1{font-family:var(--display);font-weight:900;line-height:1.04;color:#fff;
    ✏️  НАСТРОЙ ПОД СЕБЯ — поменяй значения ниже
    ========================================================================= */
 const CONFIG = {
-  recipientName: "",                       // имя того, кого приглашаешь (можно оставить пустым)
+  recipientName: "София",                  // имя — звучит в приветствии
+  petName: "Солнце",                       // ласковое обращение — в подзаголовке (можно пустым)
   question:  "Пойдёшь со мной на свидание?",
   when:  "В эту субботу",
   where: "Уютная кофейня на углу ☕",
@@ -277,10 +278,15 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-// Если указано имя — подставим в вопрос
-if (CONFIG.recipientName) {
-  CONFIG.question = CONFIG.recipientName + ", пойдёшь со мной на свидание?";
-}
+// Персонализация: приветствие (имя), подзаголовок (ласковое), вопрос
+const _name = (CONFIG.recipientName||"").trim();
+const _pet  = (CONFIG.petName||"").trim();
+
+document.getElementById('greeting').textContent =
+  _name ? ('псст, '+_name+' ☀️') : 'псст, иди сюда';
+document.getElementById('introLead').textContent =
+  _pet ? ('Только для тебя, '+_pet+'. Обещаю, это не больно 😌')
+       : 'Совсем коротенький. Обещаю, это не больно 😌';
 document.getElementById('question').textContent = CONFIG.question;
 document.getElementById('vWhen').textContent  = CONFIG.when;
 document.getElementById('vWhere').textContent = CONFIG.where;
