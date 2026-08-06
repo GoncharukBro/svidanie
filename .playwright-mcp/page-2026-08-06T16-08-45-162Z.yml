@@ -1,0 +1,79 @@
+- generic [active] [ref=e1]:
+  - 'button "Звук: вкл/выкл" [ref=e5] [cursor=pointer]': ♪
+  - generic [ref=e6]:
+    - region "Спуск сквозь миры" [ref=e7]:
+      - generic [ref=e8]:
+        - paragraph [ref=e9]: у меня есть тайна для тебя
+        - heading "в небесах" [level=2] [ref=e10]
+        - paragraph [ref=e11]: начнём высоко — поймай два огонька нашего вечера
+        - generic [ref=e19]:
+          - 'button "Поймать искру: только мы вдвоём" [ref=e20] [cursor=pointer]'
+          - 'button "Поймать искру: вечер, которого не было ни у кого" [ref=e22] [cursor=pointer]'
+        - button "ныряем ниже ↓"
+        - paragraph [ref=e24]: коснись огонька
+    - region "Вопрос":
+      - paragraph: затонувший мир всплывает
+      - heading "Пойдёшь со мной на свидание?" [level=1]: Пойдёшь со мнойна свидание?
+      - paragraph: а куда — узнаешь через мгновение ✦
+      - button "Да, с тобой хоть на дно морское"
+    - region "Приглашение":
+      - generic:
+        - generic:
+          - generic:
+            - paragraph:
+              - generic: ✦
+              - text: SVET · гастрономический театр
+            - heading "Атлантида" [level=2]
+            - paragraph: Тайна шести миров
+            - generic:
+              - generic: "7"
+              - generic:
+                - text: августа
+                - emphasis: пятница
+              - generic:
+                - generic: 20:00
+                - text: сбор в 19:40
+            - paragraph: до погружения — 1 день и 0 часов
+            - generic:
+              - generic:
+                - term: Где
+                - definition:
+                  - text: Подкопаевский пер., 4А
+                  - generic: м. Китай-город, выход 8
+              - generic:
+                - term: Гости
+                - definition: Николай ГончарукСофия Гончарук
+              - generic:
+                - term: Дресс-код
+                - definition:
+                  - text: Cocktail
+                  - generic: вечер, ради которого стоит нарядиться
+              - generic:
+                - term: Вечер
+                - definition:
+                  - text: 7 блюд · 6 миров · 2 часа
+                  - generic: напитки — отдельно; вход закрывается с началом
+            - paragraph: Шесть миров, семь блюд и два часа, в которых нет ничего, кроме нас. Я всё придумал заранее — тебе остаётся только надеть что-нибудь красивое.
+            - generic:
+              - generic: твой проводник в глубину,
+              - generic: Николай
+            - generic:
+              - link "✦ в календарь":
+                - /url: svet-visit.ics
+                - generic: ✦
+                - text: в календарь
+              - link "➤ маршрут":
+                - /url: https://yandex.ru/maps/?text=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D0%9F%D0%BE%D0%B4%D0%BA%D0%BE%D0%BF%D0%B0%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BF%D0%B5%D1%80%D0%B5%D1%83%D0%BB%D0%BE%D0%BA%2C%204%D0%90
+                - generic: ➤
+                - text: маршрут
+              - link "✆ театр":
+                - /url: tel:+74950212131
+                - generic: ✆
+                - text: театр
+          - generic:
+            - img "QR-код билета — показать на входе"
+            - generic:
+              - generic: Билет №
+              - generic: cmshbe4rd000o9sehq3675eg8
+              - generic: покажи на входе
+      - button "↺ ещё разок"

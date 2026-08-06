@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1330">
+<title>Тайна из глубины · для тебя</title>
+<meta name="description" content="Шесть миров, семь блюд и один вечер только для нас.">
+<meta property="og:title" content="У меня есть тайна для тебя">
+<meta property="og:description" content="Шесть миров, семь блюд и один вечер только для нас.">
+<meta property="og:image" content="svet_card_front.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a1330'/><path d='M16 4l2.5 9.5L28 16l-9.5 2.5L16 28l-2.5-9.5L4 16l9.5-2.5z' fill='%237ff0ea'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Playfair+Display:wght@500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#37e8e0; --teal-soft:#7ff0ea; --gold:#ffd98a; --gold-2:#f3c266;
+  --foam:#dff4ff; --ink:#eaf6ff; --ink-soft:#a8c6d8; --ink-faint:#6f93a8;
+  --display:'Playfair Display',Georgia,serif;
+  --body:'Cormorant Garamond',Georgia,serif;
+  --sat:env(safe-area-inset-top,0px); --sar:env(safe-area-inset-right,0px);
+  --sab:env(safe-area-inset-bottom,0px); --sal:env(safe-area-inset-left,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{font-family:var(--body);color:var(--ink);background:#0a1330;min-height:100dvh;
+  overflow-x:hidden;overflow-y:auto;position:relative;-webkit-font-smoothing:antialiased}
+
+/* ---------- фоны миров (кроссфейд) ---------- */
+.realm-bg{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 1.1s ease}
+.realm-bg.on{opacity:1}
+.realm-bg.sky{background:
+  radial-gradient(80% 50% at 50% -12%, rgba(210,230,255,.30), transparent 60%),
+  linear-gradient(180deg,#0a1330 0%,#152a54 46%,#2b4675 100%);}
+.realm-bg.sky::after{content:"";position:absolute;inset:0;opacity:.7;
+  background-image:
+    radial-gradient(1.4px 1.4px at 18% 24%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 72% 16%, #eaf, transparent),
+    radial-gradient(1.1px 1.1px at 42% 38%, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 86% 46%, #dff, transparent),
+    radial-gradient(1px 1px at 62% 62%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 30% 68%, #fff, transparent);}
+.realm-bg.earth{background:
+  radial-gradient(90% 40% at 50% 92%, rgba(210,150,80,.28), transparent 60%),
+  linear-gradient(180deg,#131f3a 0%,#243a2c 52%,#3c3320 100%);}
+.realm-bg.earth::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;
+  background:linear-gradient(180deg,#0c1508,#070d05);
+  clip-path:polygon(0 46%,10% 30%,17% 42%,25% 20%,33% 40%,44% 16%,54% 38%,63% 22%,72% 40%,82% 18%,91% 36%,100% 24%,100% 100%,0 100%);}
+.realm-bg.deep{background:
+  radial-gradient(90% 55% at 50% 118%, rgba(55,232,224,.26), transparent 58%),
+  linear-gradient(180deg,#071c30 0%,#05101d 46%,#03060f 100%);}
+.realm-bg.deep::before{content:"";position:absolute;inset:-20% -20% auto -20%;height:120%;opacity:.5;
+  mix-blend-mode:screen;
+  background:conic-gradient(from 90deg at 45% -8%, transparent 0 6deg, rgba(120,220,230,.10) 7deg 9deg, transparent 10deg 20deg, rgba(120,220,230,.07) 21deg 23deg, transparent 24deg);
+  animation:sway 15s ease-in-out infinite alternate;}
+.realm-bg.deep::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;opacity:.4;
+  background:linear-gradient(180deg,rgba(55,232,224,.10),rgba(55,232,224,.02));
+  clip-path:polygon(0 60%,8% 40%,12% 60%,20% 28%,26% 60%,34% 44%,40% 60%,50% 22%,58% 60%,66% 38%,72% 60%,82% 30%,90% 60%,100% 42%,100% 100%,0 100%);}
+@keyframes sway{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
+body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(125% 105% at 50% 42%, transparent 50%, rgba(0,4,10,.6) 100%)}
+#motes{position:fixed;inset:0;z-index:3;pointer-events:none}
+
+/* ---------- сцена ---------- */
+#stage{position:relative;z-index:5;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  padding:calc(30px + var(--sat)) calc(22px + var(--sar)) calc(32px + var(--sab)) calc(22px + var(--sal))}
+.act{position:absolute;width:min(540px,94vw);text-align:center;display:flex;flex-direction:column;align-items:center;
+  opacity:0;transform:translateY(16px);pointer-events:none;
+  transition:opacity .8s ease, transform .8s cubic-bezier(.2,.8,.25,1)}
+.act.on{opacity:1;transform:none;pointer-events:auto;position:relative}
+
+.eyebrow{font-family:var(--body);font-weight:600;font-style:italic;letter-spacing:.26em;text-transform:uppercase;
+  font-size:.74rem;color:var(--teal-soft);opacity:.92}
+h1{font-family:var(--display);font-weight:700;line-height:1.05;color:var(--foam);
+  font-size:clamp(1.9rem,7.4vw,3rem);text-shadow:0 0 30px rgba(80,220,230,.32)}
+
+/* ---------- ПУТЕШЕСТВИЕ ---------- */
+#act-journey{gap:14px}
+.journey-inner{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;
+  transition:opacity .5s ease, transform .5s ease}
+.journey-inner.diving{opacity:0;transform:translateY(-40px)}
+.realm-name{font-family:var(--display);font-weight:600;font-size:clamp(1.5rem,6vw,2rem);color:var(--foam);
+  letter-spacing:.02em;text-shadow:0 0 24px rgba(120,220,230,.3)}
+.realm-lead{font-family:var(--body);font-style:italic;font-size:1.1rem;color:var(--ink-soft);max-width:26ch;margin:0 auto}
+.field{position:relative;width:min(400px,90vw);height:250px;margin:2px auto}
+.spark{position:absolute;transform:translate(-50%,-50%);appearance:none;border:none;background:none;
+  cursor:pointer;padding:14px;border-radius:50%;transition:transform .3s ease}
+.spark .flame{display:block;width:20px;height:20px;border-radius:50%;
+  background:radial-gradient(circle at 50% 40%, #1a3a52, #0e2438);
+  box-shadow:inset 0 0 0 1px rgba(180,230,240,.4), 0 0 10px rgba(140,210,230,.35);
+  animation:bob 3s ease-in-out infinite;transition:box-shadow .4s ease, background .4s ease}
+.spark:hover{transform:translate(-50%,-50%) scale(1.12)}
+.spark:focus-visible{outline:3px solid var(--teal-soft);outline-offset:2px}
+.spark.lit{pointer-events:none}
+.spark.lit .flame{background:radial-gradient(circle at 50% 38%, #fff 0%, var(--spark,var(--teal-soft)) 40%, rgba(120,220,230,.15) 74%, transparent);
+  box-shadow:0 0 22px var(--spark,var(--teal)), 0 0 8px var(--gold);animation:none}
+@keyframes bob{50%{transform:translateY(-8px)}}
+
+/* шесть точек прогресса — «тайна шести миров» */
+.pips{display:flex;gap:9px;justify-content:center}
+.pip{width:7px;height:7px;border-radius:50%;background:rgba(168,198,216,.22);
+  box-shadow:inset 0 0 0 1px rgba(168,198,216,.3);transition:background .45s ease, box-shadow .45s ease, transform .45s ease}
+.pip.on{background:var(--gold);box-shadow:0 0 12px rgba(255,217,138,.85);transform:scale(1.25)}
+
+.collected{min-height:3.4em;display:flex;flex-direction:column;gap:5px;justify-content:center}
+.wish{font-family:var(--body);font-style:italic;font-size:1.14rem;color:var(--foam);opacity:0;
+  text-shadow:0 0 16px rgba(127,240,234,.35);animation:wishIn .7s ease forwards}
+@keyframes wishIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.journey-hint{font-family:var(--body);font-style:italic;font-size:.98rem;color:var(--ink-soft);opacity:.8;min-height:1.2em}
+.dive{appearance:none;cursor:pointer;border:1px solid rgba(127,240,234,.4);background:rgba(127,240,234,.08);
+  color:var(--foam);font-family:var(--display);font-weight:600;font-size:1.02rem;letter-spacing:.08em;
+  border-radius:999px;padding:12px 34px;opacity:0;transform:translateY(6px);pointer-events:none;
+  transition:opacity .5s ease, transform .5s ease, background .2s, border-color .2s}
+.dive.show{opacity:1;transform:none;pointer-events:auto}
+.dive:hover{background:rgba(127,240,234,.16);border-color:var(--teal-soft)}
+.dive:focus-visible{outline:3px solid var(--teal-soft);outline-offset:3px}
+
+/* всплывающий свет (кульминация) */
+.bloom{position:fixed;left:50%;bottom:-60px;width:min(440px,92vw);height:min(440px,92vw);border-radius:50%;
+  transform:translateX(-50%) translateY(40px) scale(.2);opacity:0;z-index:4;pointer-events:none;filter:blur(2px);
+  background:radial-gradient(circle,#fff 0%, var(--teal-soft) 20%, var(--teal) 44%, rgba(55,232,224,.14) 66%, transparent 74%)}
+.bloom.rise{animation:bloomrise 1.7s ease forwards}
+@keyframes bloomrise{0%{opacity:0;transform:translateX(-50%) translateY(40px) scale(.2)}
+  38%{opacity:.95}100%{opacity:0;transform:translateX(-50%) translateY(-32vh) scale(1.7)}}
+
+/* ---------- ВОПРОС ---------- */
+#act-question{gap:18px}
+.qsub{font-family:var(--body);font-style:italic;font-size:1.05rem;color:var(--gold);opacity:.95}
+.qsub b{font-family:var(--display);font-style:normal;font-weight:600;color:var(--gold)}
+.cta{appearance:none;cursor:pointer;border:1px solid rgba(255,217,138,.6);
+  font-family:var(--display);font-weight:600;font-size:1.12rem;letter-spacing:.1em;color:#06202a;
+  background:linear-gradient(180deg,#fff2d4,var(--gold) 55%,var(--gold-2));border-radius:999px;padding:15px 42px;margin-top:4px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.15), 0 12px 34px rgba(55,232,224,.28), 0 0 40px rgba(255,217,138,.35);
+  transition:transform .18s ease, box-shadow .25s ease}
+.cta:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 16px 40px rgba(55,232,224,.4), 0 0 54px rgba(255,217,138,.5)}
+.cta:active{transform:translateY(0) scale(.99)}
+.cta:focus-visible{outline:3px solid var(--teal-soft);outline-offset:4px}
+
+/* ---------- БИЛЕТ ---------- */
+#act-invite{gap:18px}
+.ticket-wrap{width:min(430px,92vw);filter:drop-shadow(0 26px 46px rgba(0,3,8,.8))}
+.ticket{--stub:128px;position:relative;text-align:left;border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg, rgba(9,34,55,.94), rgba(4,15,28,.97));
+  box-shadow:inset 0 0 0 1px rgba(127,240,234,.3), inset 0 1px 0 rgba(180,240,255,.16), inset 0 0 70px rgba(55,232,224,.1);
+  -webkit-mask:
+    radial-gradient(circle 11px at 0 calc(100% - var(--stub)), transparent 0 11px, #000 11.5px),
+    radial-gradient(circle 11px at 100% calc(100% - var(--stub)), transparent 0 11px, #000 11.5px);
+  mask:
+    radial-gradient(circle 11px at 0 calc(100% - var(--stub)), transparent 0 11px, #000 11.5px),
+    radial-gradient(circle 11px at 100% calc(100% - var(--stub)), transparent 0 11px, #000 11.5px);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.t-main{padding:26px 24px 22px}
+
+.t-brand{display:flex;align-items:center;gap:8px;justify-content:center;
+  font-family:var(--body);font-style:italic;letter-spacing:.16em;text-transform:uppercase;font-size:.7rem;
+  color:var(--teal-soft);opacity:.9}
+.t-title{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,7.4vw,2.3rem);color:var(--foam);
+  text-align:center;line-height:1.04;margin-top:10px;text-shadow:0 0 26px rgba(55,232,224,.34)}
+.t-sub{font-family:var(--body);font-style:italic;font-size:1.02rem;color:var(--gold);text-align:center;margin-top:2px}
+
+/* дата — главный блок */
+.t-when{display:flex;align-items:center;gap:16px;margin:20px 0 0;padding:14px 16px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(127,240,234,.11),rgba(127,240,234,.04));
+  box-shadow:inset 0 0 0 1px rgba(127,240,234,.22)}
+.t-day{font-family:var(--display);font-weight:700;font-size:2.9rem;line-height:.9;color:var(--gold);
+  text-shadow:0 0 22px rgba(255,217,138,.4)}
+.t-month{font-family:var(--body);font-size:1.02rem;color:var(--ink);line-height:1.25}
+.t-month em{display:block;font-style:italic;font-size:.88rem;color:var(--ink-faint);letter-spacing:.1em;text-transform:uppercase}
+.t-clock{margin-left:auto;text-align:right}
+.t-clock b{display:block;font-family:var(--display);font-weight:600;font-size:1.7rem;color:var(--foam);line-height:1}
+.t-clock span{font-family:var(--body);font-style:italic;font-size:.86rem;color:var(--ink-soft)}
+.t-count{margin-top:11px;text-align:center;font-family:var(--body);font-style:italic;font-size:1rem;
+  color:var(--teal-soft);min-height:1.3em;letter-spacing:.02em}
+
+.t-rows{margin-top:18px;display:flex;flex-direction:column;gap:13px}
+.t-row{display:flex;flex-direction:column;gap:2px}
+.t-row dt{font-family:var(--body);font-weight:600;font-style:italic;font-size:.78rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-faint)}
+.t-row dd{font-family:var(--display);font-weight:500;font-size:1.08rem;color:var(--ink);line-height:1.3}
+.t-row dd small{display:block;font-family:var(--body);font-size:.92rem;color:var(--ink-soft);font-weight:500;font-style:italic}
+
+.t-note{margin-top:18px;padding-top:15px;border-top:1px solid rgba(127,240,234,.16);
+  font-family:var(--body);font-style:italic;font-size:1.04rem;color:var(--ink-soft);line-height:1.5;text-align:center}
+.t-sign{margin-top:13px;text-align:center}
+.t-sign .s1{font-family:var(--body);font-style:italic;font-size:.98rem;color:var(--ink-faint)}
+.t-sign .s2{font-family:var(--display);font-weight:600;font-size:1.35rem;color:var(--gold);margin-top:1px}
+
+.t-acts{display:flex;gap:8px;margin-top:18px}
+.tbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;
+  padding:10px 4px;border-radius:12px;background:rgba(127,240,234,.07);
+  box-shadow:inset 0 0 0 1px rgba(127,240,234,.24);
+  font-family:var(--body);font-weight:600;font-size:.84rem;color:var(--ink-soft);
+  transition:background .2s, color .2s, transform .15s ease}
+.tbtn svg{width:19px;height:19px;fill:none;stroke:var(--teal-soft);stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round}
+.tbtn:hover{background:rgba(127,240,234,.15);color:var(--foam);transform:translateY(-2px)}
+.tbtn:focus-visible{outline:3px solid var(--teal-soft);outline-offset:2px}
+
+/* корешок с QR */
+.t-stub{height:var(--stub);display:flex;align-items:center;gap:15px;padding:0 24px;overflow:hidden;
+  border-top:1px dashed rgba(127,240,234,.4);background:rgba(2,10,20,.5)}
+.t-qr{width:92px;height:92px;flex:0 0 auto;border-radius:8px;background:#fff;padding:6px;
+  image-rendering:pixelated;box-shadow:0 0 20px rgba(127,240,234,.28)}
+.t-stub-info{min-width:0}
+.t-stub-k{display:block;font-family:var(--body);font-weight:600;font-style:italic;font-size:.74rem;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+.t-stub-v{display:block;margin-top:3px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  font-size:.7rem;color:var(--ink-soft);word-break:break-all;line-height:1.35}
+.t-stub-note{display:block;margin-top:6px;font-family:var(--body);font-style:italic;font-size:.9rem;color:var(--teal-soft)}
+
+.replay{appearance:none;cursor:pointer;background:rgba(127,240,234,.08);
+  border:1px solid rgba(127,240,234,.32);color:var(--ink-soft);font-family:var(--body);font-weight:600;font-size:.96rem;
+  border-radius:999px;padding:11px 24px;transition:transform .15s ease, color .2s, border-color .2s}
+.replay:hover{transform:translateY(-2px);color:var(--foam);border-color:var(--teal-soft)}
+.replay:focus-visible{outline:3px solid var(--teal-soft);outline-offset:3px}
+
+#sound{position:fixed;top:calc(14px + var(--sat));right:calc(14px + var(--sar));z-index:40;
+  width:42px;height:42px;border-radius:50%;border:1px solid rgba(127,240,234,.34);
+  background:rgba(7,26,46,.5);color:var(--teal-soft);font-size:1rem;cursor:pointer;
+  display:grid;place-items:center;backdrop-filter:blur(6px)}
+#sound:focus-visible{outline:3px solid var(--teal-soft);outline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){
+  .realm-bg,.act,.journey-inner{transition:opacity .3s ease}
+  .spark .flame,.realm-bg.deep::before{animation:none}
+  .bloom.rise{animation-duration:.5s}
+}
+</style>
+</head>
+<body>
+
+<div class="realm-bg sky on" id="bg-sky" aria-hidden="true"></div>
+<div class="realm-bg earth" id="bg-earth" aria-hidden="true"></div>
+<div class="realm-bg deep" id="bg-deep" aria-hidden="true"></div>
+<canvas id="motes" aria-hidden="true"></canvas>
+<div class="bloom" id="bloom" aria-hidden="true"></div>
+<button id="sound" aria-label="Звук: вкл/выкл">♪</button>
+
+<div id="stage">
+
+  <!-- ПУТЕШЕСТВИЕ: небо → земля → вода -->
+  <section class="act on" id="act-journey" aria-label="Спуск сквозь миры">
+    <div class="journey-inner" id="journeyInner">
+      <p class="eyebrow" id="realmEyebrow">у меня есть тайна для тебя</p>
+      <h2 class="realm-name" id="realmName">в небесах</h2>
+      <p class="realm-lead" id="realmLead">начнём высоко — поймай два огонька нашего вечера</p>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <div class="field" id="field"></div>
+      <div class="collected" id="collected" aria-live="polite"></div>
+      <button class="dive" id="dive">ныряем ниже ↓</button>
+      <p class="journey-hint" id="journeyHint">коснись огонька</p>
+    </div>
+  </section>
+
+  <!-- ВОПРОС -->
+  <section class="act" id="act-question" aria-label="Вопрос">
+    <p class="eyebrow">затонувший мир всплывает</p>
+    <h1 id="question">Пойдёшь со мной<br>на свидание?</h1>
+    <p class="qsub">а куда — узнаешь через мгновение <b>✦</b></p>
+    <button class="cta" id="yes">Да, с тобой хоть на дно морское</button>
+  </section>
+
+  <!-- БИЛЕТ -->
+  <section class="act" id="act-invite" aria-label="Приглашение">
+    <div class="ticket-wrap">
+      <div class="ticket">
+        <div class="t-main">
+          <p class="t-brand"><span>✦</span> SVET · гастрономический театр</p>
+          <h2 class="t-title" id="tTitle"></h2>
+          <p class="t-sub" id="tSub"></p>
+
+          <div class="t-when">
+            <div class="t-day" id="tDay"></div>
+            <div class="t-month" id="tMonth"></div>
+            <div class="t-clock"><b id="tTime"></b><span id="tGather"></span></div>
+          </div>
+          <p class="t-count" id="countdown"></p>
+
+          <dl class="t-rows" id="tRows"></dl>
+
+          <p class="t-note" id="tNote"></p>
+          <div class="t-sign"><div class="s1" id="signLine"></div><div class="s2" id="signName"></div></div>
+
+          <div class="t-acts">
+            <a class="tbtn" id="aCal" href="svet-visit.ics" download="svet-atlantida.ics">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M12 14v4M10 16h4"/></svg>в календарь</a>
+            <a class="tbtn" id="aMap" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.4 7-11.5a7 7 0 1 0-14 0c0 5.1 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.6"/></svg>маршрут</a>
+            <a class="tbtn" id="aTel">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.4a12.5 12.5 0 0 0 6.1 6.1l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>театр</a>
+          </div>
+        </div>
+
+        <div class="t-stub">
+          <img class="t-qr" id="tQr" alt="QR-код билета — показать на входе">
+          <div class="t-stub-info">
+            <span class="t-stub-k">Билет №</span>
+            <span class="t-stub-v" id="tNum"></span>
+            <span class="t-stub-note">покажи на входе</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="replay" id="replay">↺ ещё разок</button>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================================
+   ✦ ДАННЫЕ — всё с настоящего билета SVET
+   ========================================================================= */
+const CONFIG = {
+  recipientName: "София",
+  question:      "Пойдёшь со мной<br>на свидание?",
+
+  /* спектакль */
+  showTitle: "Атлантида",
+  showSub:   "Тайна шести миров",
+
+  /* когда — ISO со смещением Москвы, чтобы отсчёт был верным в любой таймзоне */
+  startISO:  "2026-08-07T20:00:00+03:00",
+  gatherISO: "2026-08-07T19:40:00+03:00",
+  endISO:    "2026-08-07T22:00:00+03:00",
+  dayNum:    "7",
+  monthWord: "августа",
+  weekday:   "пятница",
+  timeText:  "20:00",
+  gatherText:"19:40",
+
+  /* где */
+  address:  "Подкопаевский пер., 4А",
+  metro:    "м. Китай-город, выход 8",
+  mapQuery: "Москва, Подкопаевский переулок, 4А",
+  phone:    "+7 (495) 021-21-31",
+
+  /* билет */
+  guests:    "Николай Гончарук<br>София Гончарук",
+  dressCode: "Cocktail",
+  ticketNo:  "cmshbe4rd000o9sehq3675eg8",
+  format:    "7 блюд · 6 миров · 2 часа",
+
+  note:     "Шесть миров, семь блюд и два часа глубины. Я всё придумал заранее — тебе остаётся только надеть что-нибудь красивое и быть у дверей к 19:40.",
+  signLine: "твой проводник в глубину,",
+  signName: "Николай",
+
+  /* ✦ шесть искр вечера — по две в каждом мире: небо, земля, глубина.
+     Каждая роняет по кусочку тайны, последняя почти называет её вслух. */
+  sparks: [
+    "всё начинается там, где гаснет свет",   // небо  — театр SVET и третий звонок
+    "ровно в 20:00 — и ни минутой позже",    // небо  — двери правда закрываются
+    "повод достать то самое платье",         // земля — дресс-код cocktail
+    "шесть миров за один вечер",             // земля — «тайна шести миров»
+    "семь блюд — и ни одного знакомого",     // вода  — 7 подач
+    "и город, которого больше нет"           // вода  — Атлантида, почти вслух
+  ],
+
+  qr: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKIAAACiCAYAAADC8hYbAAAAAklEQVR4AewaftIAAAQwSURBVO3BQY4cCQ4EQXei/v/lWGHO1CGBLDRbG2bmD6p+2FB1wFB1wFB1wFB1wFB1wIe/UPkNkvBNKpskPKGyScJGZZOEjcpvkITNUHXAUHXAUHXAUHXAUHXAh4eS8BNUfrMkbFQ2SXhDEn6CyhND1QFD1QFD1QFD1QFD1QEfXqLyhiS8QWWThI3KEyqbJGxULlF5QxLeMFQdMFQdMFQdMFQdMFQd8OH/jMoTSXhCZZOE+ruh6oCh6oCh6oCh6oCh6oAP9Z8kvCEJG5VNEjYqmyT8i4aqA4aqA4aqA4aqA4aqAz68JAm/QRK+SWWThI3KT0jCJUPVAUPVAUPVAUPVAUPVAR8eUvkXqWySsFHZJGGjsknCRuUNKr/BUHXAUHXAUHXAUHXAUHWA+YN/kMoTSfgmlTck4V80VB0wVB0wVB0wVB0wVB1g/mChsknCRuUnJOEJlSeSsFF5IgkblU0SnlD5CUl4w1B1wFB1wFB1wFB1wFB1gPmDL1LZJOENKpskPKHyhiRsVDZJ2Kg8kYQ3qGySsFHZJOGJoeqAoeqAoeqAoeqAoeoA8wcvUHlDEjYqb0jCN6l8UxI2KpskvEHlDUnYDFUHDFUHDFUHDFUHDFUHfHhI5SckYaOyScJG5ZuScInKJglPJGGj8oah6oCh6oCh6oCh6oCh6oAPL0nCRuUJlSeScInKJgkblSeS8EQSNirflIQnhqoDhqoDhqoDhqoDhqoDPvyFyhMqmyRsVDZJeEJlk4Q3JOENKpskbFQ2KpskbFQ2SdioPJGENwxVBwxVBwxVBwxVBwxVB5g/WKhskrBR2SThDSqbJLxB5TdIwkZlk4SNyhNJ2Kg8kYTNUHXAUHXAUHXAUHXAUHXAh5ckYaPyhiRsVH5CEp5QeSIJ35SEb0rCE0PVAUPVAUPVAUPVAUPVAR9+CZVNEt6g8oTKE0l4QuUNKt+UhI3KJgmboeqAoeqAoeqAoeqAoeoA8wf/IJUnkvCEyiYJG5VNEjYqmyS8QeWJJHzTUHXAUHXAUHXAUHXAUHXAh79Q+Q2SsEnCRuVfpLJJwhtU3pCEzVB1wFB1wFB1wFB1wFB1wIeHkvATVJ5Q+Q1U3pCENyThCZU3DFUHDFUHDFUHDFUHDFUHfHiJyhuS8E1JeEJlk4SNyjepfJPKE0l4w1B1wFB1wFB1wFB1wFB1wIf6j8oTKpskvEFlk4SNyhuS8ITKE0nYDFUHDFUHDFUHDFUHDFUHfPg/o7JJwjepbJLwhMomCRuVTRLekISNyhND1QFD1QFD1QFD1QFD1QEfXpKES5LwhMoTSXiDyhNJ2KhskvCEyiYJ3zRUHTBUHTBUHTBUHTBUHfDhIZXfQGWThE0SnlB5QxK+SWWThE0SNirfNFQdMFQdMFQdMFQdMFQdYP6g6ocNVQcMVQcMVQcMVQcMVQf8D1PLg1JHSsmWAAAAAElFTkSuQmCC",
+
+  startMuted: false
+};
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================================
+   БИЛЕТ: подстановка данных
+   ========================================================================= */
+$('question').innerHTML = CONFIG.question;
+$('tTitle').textContent = CONFIG.showTitle;
+$('tSub').textContent   = CONFIG.showSub;
+$('tDay').textContent   = CONFIG.dayNum;
+$('tMonth').innerHTML   = CONFIG.monthWord + '<em>' + CONFIG.weekday + '</em>';
+$('tTime').textContent  = CONFIG.timeText;
+$('tGather').textContent = 'сбор в ' + CONFIG.gatherText;
+$('tNum').textContent   = CONFIG.ticketNo;
+$('tQr').src            = CONFIG.qr;
+$('tNote').textContent  = CONFIG.note;
+$('signLine').textContent = CONFIG.signLine;
+$('signName').textContent = CONFIG.signName;
+$('aMap').href = 'https://yandex.ru/maps/?text=' + encodeURIComponent(CONFIG.mapQuery);
+$('aTel').href = 'tel:' + CONFIG.phone.replace(/[^\d+]/g, '');
+
+const ROWS = [
+  ['Где',        CONFIG.address, CONFIG.metro],
+  ['Гости',      CONFIG.guests,  null],
+  ['Дресс-код',  CONFIG.dressCode, 'вечер, ради которого стоит нарядиться'],
+  ['Вечер',      CONFIG.format,  'напитки — отдельно; вход закрывается с началом']
+];
+$('tRows').innerHTML = ROWS.map(([k, v, s]) =>
+  '<div class="t-row"><dt>' + k + '</dt><dd>' + v + (s ? '<small>' + s + '</small>' : '') + '</dd></div>'
+).join('');
+
+/* =========================================================================
+   ОТСЧЁТ до погружения
+   ========================================================================= */
+const T_GATHER = new Date(CONFIG.gatherISO);
+const T_START  = new Date(CONFIG.startISO);
+const T_END    = new Date(CONFIG.endISO);
+
+function plural(n, one, few, many){
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return one;
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
+  return many;
+}
+function humanLeft(ms){
+  const total = Math.floor(ms / 1000);
+  const d = Math.floor(total / 86400);
+  const h = Math.floor(total % 86400 / 3600);
+  const m = Math.floor(total % 3600 / 60);
+  const s = total % 60;
+  if (d > 0) return d + ' ' + plural(d,'день','дня','дней') + (h ? ' и ' + h + ' ' + plural(h,'час','часа','часов') : '');
+  if (h > 0) return h + ' ' + plural(h,'час','часа','часов') + ' ' + m + ' ' + plural(m,'минута','минуты','минут');
+  if (m > 0) return m + ' ' + plural(m,'минута','минуты','минут') + ' ' + s + ' ' + plural(s,'секунда','секунды','секунд');
+  return s + ' ' + plural(s,'секунда','секунды','секунд');
+}
+function tickCountdown(){
+  const now = Date.now();
+  const el = $('countdown');
+  if (now < T_GATHER) el.textContent = 'до погружения — ' + humanLeft(T_GATHER - now);
+  else if (now < T_START) el.textContent = 'уже пора — двери открыты ✦';
+  else if (now < T_END) el.textContent = 'наш вечер идёт прямо сейчас ✦';
+  else el.textContent = 'шесть миров — позади ✦';
+}
+tickCountdown();
+setInterval(tickCountdown, 1000);
+
+/* =========================================================================
+   ЗВУК
+   ========================================================================= */
+let actx=null, muted=CONFIG.startMuted;
+const soundBtn=$('sound');
+soundBtn.textContent = muted ? '⊘' : '♪';
+function ensureAudio(){ if(!actx){ try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } if(actx&&actx.state==='suspended')actx.resume(); }
+function tone(freq,dur,type='sine',vol=0.12,glideTo){
+  if(muted||!actx)return;
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,actx.currentTime);
+  if(glideTo) o.frequency.exponentialRampToValueAtTime(glideTo,actx.currentTime+dur);
+  o.connect(g); g.connect(actx.destination);
+  g.gain.setValueAtTime(0.0001,actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(vol,actx.currentTime+Math.min(0.08,dur*0.2));
+  g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);
+  o.start(); o.stop(actx.currentTime+dur);
+}
+function chime(i){ tone(300+i*70,0.5,'triangle',0.06); setTimeout(()=>tone(600+i*90,0.4,'sine',0.04),50); }
+function whoosh(){ tone(420,0.5,'sine',0.05,140); }
+function chord(){ [261.6,329.6,392,523.2].forEach((f,i)=>setTimeout(()=>tone(f,1.4,'triangle',0.09),i*110)); }
+soundBtn.addEventListener('click',()=>{ muted=!muted; soundBtn.textContent=muted?'⊘':'♪'; ensureAudio(); if(!muted)tone(523,0.15,'sine',0.05); });
+
+/* =========================================================================
+   ИСКРЫ-ЧАСТИЦЫ (canvas) — цвет зависит от мира
+   ========================================================================= */
+const cv=$('motes'), cx=cv.getContext('2d');
+const BASE_PARTS = reduce?24:58, MAX_PARTS = reduce?60:150;
+let W,H,parts=[],rising=0,realmColor={r:223,g:240,b:255};
+function resize(){ W=cv.width=innerWidth; H=cv.height=innerHeight; }
+resize(); addEventListener('resize',resize);
+function mote(){ return { x:Math.random()*W, y:Math.random()*H, r:0.6+Math.random()*1.7,
+  vy:-(0.12+Math.random()*0.45), sway:Math.random()*6.28, sw:0.004+Math.random()*0.01,
+  a:0, af:0.004+Math.random()*0.01, gold:Math.random()<0.2 }; }
+for(let i=0;i<BASE_PARTS;i++) parts.push(mote());
+function draw(){
+  cx.clearRect(0,0,W,H);
+  const c=realmColor;
+  for(const p of parts){
+    p.sway+=p.sw; p.y+=p.vy*(1+rising*5); p.x+=Math.sin(p.sway)*0.4; p.a=Math.min(p.a+p.af,0.85);
+    if(p.y<-10){ p.y=H+10; p.x=Math.random()*W; p.a=0; }
+    cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7);
+    cx.fillStyle = p.gold ? 'rgba(255,217,138,'+p.a+')' : 'rgba('+c.r+','+c.g+','+c.b+','+p.a+')';
+    cx.shadowBlur=8; cx.shadowColor = p.gold ? 'rgba(255,217,138,.9)' : 'rgba('+c.r+','+c.g+','+c.b+',.9)';
+    cx.fill();
+  }
+  cx.shadowBlur=0;
+  if(rising>0) rising=Math.max(0,rising-0.008);
+  requestAnimationFrame(draw);
+}
+draw();
+function burst(){
+  rising=1;
+  for(let i=0;i<(reduce?14:38);i++){ const m=mote(); m.y=H*0.7+Math.random()*H*0.25; m.a=0.2; parts.push(m); }
+  if(parts.length>MAX_PARTS) parts.splice(0, parts.length-MAX_PARTS); // без утечки на повторах
+}
+
+/* =========================================================================
+   МИРЫ И СПУСК
+   ========================================================================= */
+const REALMS = [
+  { key:'sky',   bg:'bg-sky',   name:'в небесах', lead:'начнём высоко — поймай два огонька нашего вечера',
+    color:{r:223,g:240,b:255}, spark:'#dff0ff', pos:[{l:26,t:32},{l:68,t:60}] },
+  { key:'earth', bg:'bg-earth', name:'на земле',  lead:'спускаемся ниже — ещё два огонька в сумерках',
+    color:{r:255,g:207,b:138}, spark:'#ffcf8a', pos:[{l:70,t:30},{l:30,t:62}] },
+  { key:'deep',  bg:'bg-deep',  name:'под водой', lead:'и в самой глубине — последние два',
+    color:{r:127,g:240,b:234}, spark:'#7ff0ea', pos:[{l:32,t:34},{l:66,t:64}] },
+];
+let realmIndex=0, caughtInRealm=0, totalCaught=0, busy=false;
+
+$('pips').innerHTML = CONFIG.sparks.map(()=>'<span class="pip"></span>').join('');
+function paintPips(){
+  document.querySelectorAll('.pip').forEach((p,i)=>p.classList.toggle('on', i<totalCaught));
+}
+
+function loadRealm(i){
+  const realm=REALMS[i];
+  document.querySelectorAll('.realm-bg').forEach(b=>b.classList.remove('on'));
+  $(realm.bg).classList.add('on');
+  realmColor=realm.color;
+  $('realmName').textContent=realm.name;
+  $('realmLead').textContent=realm.lead;
+  $('realmEyebrow').style.visibility = i===0 ? 'visible' : 'hidden';
+  $('collected').innerHTML='';
+  $('journeyHint').textContent='коснись огонька';
+  $('dive').classList.remove('show');
+  $('dive').textContent = i<REALMS.length-1 ? 'ныряем ниже ↓' : 'к самому дну ↓';
+  caughtInRealm=0;
+  const field=$('field'); field.innerHTML='';
+  realm.pos.forEach((p,k)=>{
+    const idx=i*2+k, phrase=CONFIG.sparks[idx]||'';
+    const b=document.createElement('button');
+    b.className='spark'; b.type='button'; b.style.left=p.l+'%'; b.style.top=p.t+'%';
+    b.style.setProperty('--spark',realm.spark);
+    b.setAttribute('aria-label','Поймать искру: '+phrase);
+    b.dataset.phrase=phrase;
+    b.innerHTML='<span class="flame"></span>';
+    b.addEventListener('click',()=>catchSpark(b));
+    field.appendChild(b);
+  });
+}
+function catchSpark(b){
+  if(b.classList.contains('lit')) return;
+  ensureAudio();
+  b.classList.add('lit');
+  totalCaught++; caughtInRealm++;
+  paintPips();
+  chime(totalCaught);
+  const w=document.createElement('div'); w.className='wish'; w.textContent='«'+b.dataset.phrase+'»';
+  $('collected').appendChild(w);
+  if(caughtInRealm>=2){
+    $('journeyHint').textContent='';
+    if(realmIndex<REALMS.length-1){ $('dive').classList.add('show'); }
+    else { setTimeout(arrival, reduce?200:700); }
+  }
+}
+$('dive').addEventListener('click',()=>{
+  if(busy || realmIndex>=REALMS.length-1) return;
+  busy=true; ensureAudio(); whoosh(); rising=1;
+  const inner=$('journeyInner');
+  inner.classList.add('diving');
+  setTimeout(()=>{
+    realmIndex++;
+    loadRealm(realmIndex);
+    paintPips();
+    inner.classList.remove('diving');
+    busy=false;
+  }, reduce?120:520);
+});
+
+/* кульминация: шесть искр собраны — свет всплывает, появляется вопрос */
+function arrival(){
+  ensureAudio(); chord(); burst();
+  $('bloom').classList.remove('rise'); void $('bloom').offsetWidth; $('bloom').classList.add('rise');
+  tone(170,1.7,'sine',0.09,720); setTimeout(()=>tone(90,1.9,'sine',0.06,360),60);
+  setTimeout(()=> show('act-question'), reduce?300:1150);
+}
+
+/* =========================================================================
+   ПЕРЕХОДЫ АКТОВ
+   ========================================================================= */
+function show(id){
+  document.querySelectorAll('.act').forEach(a=>a.classList.remove('on'));
+  $(id).classList.add('on');
+  scrollTo({top:0, behavior:reduce?'auto':'smooth'});
+}
+$('yes').addEventListener('click',()=>{ ensureAudio(); chord(); burst(); show('act-invite'); });
+
+$('replay').addEventListener('click',()=>{
+  totalCaught=0; realmIndex=0; busy=false;
+  $('bloom').classList.remove('rise');
+  $('journeyInner').classList.remove('diving');
+  loadRealm(0);
+  paintPips();
+  show('act-journey');
+});
+
+/* старт */
+loadRealm(0);
+</script>
+</body>
+</html>

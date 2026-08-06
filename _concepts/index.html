@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Свидание · галерея концептов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0d12;
+  --panel:#15171f;
+  --panel-2:#1c1f2a;
+  --line:rgba(255,255,255,.09);
+  --ink:#eef0f6;
+  --muted:#9aa0b3;
+  --accent:#ffd27a;
+  --display:'Fraunces',Georgia,serif;
+  --body:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);background:
+    radial-gradient(120% 80% at 15% -10%, #1a1430 0%, transparent 55%),
+    radial-gradient(120% 80% at 90% 0%, #10202e 0%, transparent 50%),
+    var(--bg);
+  color:var(--ink);min-height:100vh;line-height:1.5;
+  padding:clamp(20px,4vw,56px) clamp(16px,4vw,48px) 96px;
+}
+.wrap{max-width:1220px;margin:0 auto}
+
+/* ---- Хедер ---- */
+header{margin-bottom:clamp(28px,5vw,52px);max-width:760px}
+.kicker{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);
+  font-weight:600;margin-bottom:14px}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(2rem,6vw,3.5rem);
+  line-height:1.02;letter-spacing:-.02em;margin-bottom:16px}
+h1 em{font-style:italic;color:var(--accent)}
+.sub{color:var(--muted);font-size:clamp(1rem,2.4vw,1.15rem);max-width:60ch}
+.hint{margin-top:20px;display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:10px 18px;font-size:.86rem;color:var(--muted)}
+.hint b{color:var(--ink);font-weight:600}
+
+/* ---- Сетка карточек ---- */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(20px,3vw,34px)}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+
+.card{background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line);border-radius:24px;padding:22px;
+  display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden;
+  box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--card-accent,var(--accent)),transparent);opacity:.8}
+
+.card-head{display:flex;align-items:flex-start;gap:14px}
+.num{flex:0 0 auto;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  font-family:var(--display);font-weight:900;font-size:1.2rem;
+  background:var(--card-accent,var(--accent));color:#0c0d12}
+.title-block{flex:1;min-width:0}
+.card h2{font-family:var(--display);font-weight:600;font-size:1.42rem;line-height:1.1;letter-spacing:-.01em}
+.card .emoji{font-size:1.1rem}
+.tagline{color:var(--muted);font-size:.92rem;margin-top:5px}
+
+/* ---- Телефонная рамка с iframe ---- */
+.phone{align-self:center;width:100%;max-width:360px;aspect-ratio:9/17.5;min-height:680px;
+  background:#000;border-radius:34px;padding:9px;
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.04);
+  position:relative}
+.phone::before{content:"";position:absolute;top:15px;left:50%;transform:translateX(-50%);
+  width:74px;height:6px;border-radius:99px;background:rgba(255,255,255,.22);z-index:3}
+.screen{width:100%;height:100%;border-radius:26px;overflow:hidden;background:#111;position:relative}
+.screen iframe{width:100%;height:100%;border:0;display:block}
+.tap-catch{position:absolute;inset:0;z-index:2;display:grid;place-items:center;
+  background:rgba(6,7,12,.55);backdrop-filter:blur(3px);cursor:pointer;
+  transition:opacity .35s;text-align:center;padding:20px}
+.tap-catch.hidden{opacity:0;pointer-events:none}
+.tap-catch .play{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;
+  background:var(--card-accent,var(--accent));color:#0c0d12;font-size:1.3rem;margin-bottom:12px;
+  box-shadow:0 8px 26px rgba(0,0,0,.4)}
+.tap-catch span{font-size:.82rem;color:#dfe3ee;font-weight:500}
+
+/* ---- Мета ---- */
+.meta{display:flex;flex-direction:column;gap:11px;font-size:.86rem}
+.meta .row{display:flex;gap:9px}
+.meta .row .lab{flex:0 0 auto;color:var(--card-accent,var(--accent));font-weight:600;
+  min-width:96px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding-top:2px}
+.meta .row .val{color:#c9cdda}
+
+.actions{display:flex;gap:10px;margin-top:2px}
+.btn{flex:1;text-align:center;text-decoration:none;font-weight:600;font-size:.9rem;
+  padding:12px 16px;border-radius:13px;transition:transform .15s,background .2s,border-color .2s}
+.btn.primary{background:var(--card-accent,var(--accent));color:#0c0d12}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost:hover{border-color:var(--card-accent,var(--accent))}
+
+/* ---- Финальный призыв ---- */
+.footer-note{margin-top:clamp(36px,5vw,60px);text-align:center;color:var(--muted);
+  font-size:.95rem;max-width:56ch;margin-left:auto;margin-right:auto}
+.footer-note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Свидание · выбор направления</div>
+    <h1>Пять разных <em>миров</em> для одного вопроса</h1>
+    <p class="sub">Прошлую розовую версию уже видели — поэтому здесь пять совершенно новых, уже <b>готовых</b> концептов. Каждый — законченное приложение: нажимай прямо в экране телефона, тяни, ломай печать, веди по карте, проходи весь путь до финала с деталями свидания. Все проверены вживую. Пощупай и выбери, на каком сосредоточимся.</p>
+    <div class="hint">👆 <b>Совет:</b>&nbsp;нажми на превью, чтобы «оживить» его, или открой на весь экран для полного ощущения.</div>
+  </header>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <article class="card" style="--card-accent:#ffd27a">
+      <div class="card-head">
+        <div class="num">1</div>
+        <div class="title-block">
+          <h2><span class="emoji">✈️</span> Посадочный талон</h2>
+          <p class="tagline">Рейс LV-0704 до нашего свидания. Оторви корешок — и начинается посадка.</p>
+        </div>
+      </div>
+      <div class="phone"><div class="screen">
+        <iframe data-src="../boarding-pass/index.html" title="Посадочный талон" loading="lazy"></iframe>
+        <div class="tap-catch"><div class="play">▶</div><span>нажми, чтобы оживить</span></div>
+      </div></div>
+      <div class="meta">
+        <div class="row"><div class="lab">Палитра</div><div class="val">Полночный navy, звёздное небо, тёплое золото, кремовый билет</div></div>
+        <div class="row"><div class="lab">Фишка</div><div class="val">Тянешь линию перфорации — корешок улетает, из-под него поднимается вопрос</div></div>
+        <div class="row"><div class="lab">Вайб</div><div class="val">Премиальный travel, аэропортовая ностальгия, кинематографично</div></div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="../boarding-pass/index.html" target="_blank" rel="noopener">Открыть на весь экран ↗</a>
+      </div>
+    </article>
+
+    <!-- 2 -->
+    <article class="card" style="--card-accent:#37e8e0">
+      <div class="card-head">
+        <div class="num">2</div>
+        <div class="title-block">
+          <h2><span class="emoji">🎮</span> QUEST: Свидание</h2>
+          <p class="tagline">Вставь ♥-монетку и пройди единственный уровень, ради которого всё затевалось.</p>
+        </div>
+      </div>
+      <div class="phone"><div class="screen">
+        <iframe data-src="../retro-game/index.html" title="Ретро-игра" loading="lazy"></iframe>
+        <div class="tap-catch"><div class="play">▶</div><span>нажми, чтобы оживить</span></div>
+      </div></div>
+      <div class="meta">
+        <div class="row"><div class="lab">Палитра</div><div class="val">Аркадный неон на индиго-чёрном: циан, лайм, магента, скан-линии</div></div>
+        <div class="row"><div class="lab">Фишка</div><div class="val">«Нет» — пиксельный призрак, телепортируется при попытке нажать; «Да» — power-up с 8-бит фанфарой</div></div>
+        <div class="row"><div class="lab">Вайб</div><div class="val">Ностальгия Game Boy, азарт, PRESS START → YOU WIN</div></div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="../retro-game/index.html" target="_blank" rel="noopener">Открыть на весь экран ↗</a>
+      </div>
+    </article>
+
+    <!-- 3 -->
+    <article class="card" style="--card-accent:#d98a6a">
+      <div class="card-head">
+        <div class="num">3</div>
+        <div class="title-block">
+          <h2><span class="emoji">✉️</span> Письмо под сургучом</h2>
+          <p class="tagline">Настоящее любовное письмо для Софии: сломай восковую печать — и бумага раскроется навстречу.</p>
+        </div>
+      </div>
+      <div class="phone"><div class="screen">
+        <iframe data-src="../love-letter/index.html" title="Конверт-письмо" loading="lazy"></iframe>
+        <div class="tap-catch"><div class="play">▶</div><span>нажми, чтобы оживить</span></div>
+      </div></div>
+      <div class="meta">
+        <div class="row"><div class="lab">Палитра</div><div class="val">Кремовая бумага, чернильно-коричневый, сургучный бордо, лёгкая позолота</div></div>
+        <div class="row"><div class="lab">Фишка</div><div class="val">Ломаешь восковую печать — клапан откидывается, письмо выдвигается и разворачивается</div></div>
+        <div class="row"><div class="lab">Вайб</div><div class="val">Интимно, ручная работа, ретро-романтика — письмо в руках</div></div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="../love-letter/index.html" target="_blank" rel="noopener">Открыть на весь экран ↗</a>
+      </div>
+    </article>
+
+    <!-- 4 -->
+    <article class="card" style="--card-accent:#e0654b">
+      <div class="card-head">
+        <div class="num">4</div>
+        <div class="title-block">
+          <h2><span class="emoji">🗺️</span> Карта к сокровищу</h2>
+          <p class="tagline">Старая карта, красный пунктир маршрута и крестик, под которым спрятан главный вопрос.</p>
+        </div>
+      </div>
+      <div class="phone"><div class="screen">
+        <iframe data-src="../treasure-map/index.html" title="Квест-карта" loading="lazy"></iframe>
+        <div class="tap-catch"><div class="play">▶</div><span>нажми, чтобы оживить</span></div>
+      </div></div>
+      <div class="meta">
+        <div class="row"><div class="lab">Палитра</div><div class="val">Тёплый пергамент, выжженная сепия, красный пунктир, бирюза и золото финала</div></div>
+        <div class="row"><div class="lab">Фишка</div><div class="val">Ведёшь пальцем по маршруту — станции раскрываются и дорисовывают путь к X с вопросом</div></div>
+        <div class="row"><div class="lab">Вайб</div><div class="val">Приключение и исследование, «идём искать вместе»</div></div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="../treasure-map/index.html" target="_blank" rel="noopener">Открыть на весь экран ↗</a>
+      </div>
+    </article>
+
+    <!-- 5 -->
+    <article class="card" style="--card-accent:#4fd4d0">
+      <div class="card-head">
+        <div class="num">5</div>
+        <div class="title-block">
+          <h2><span class="emoji">🌊</span> SVET · Атлантида</h2>
+          <p class="tagline">Свет поднимается из глубины и зовёт тебя в театр SVET на «Атлантиду». Под реальное свидание.</p>
+        </div>
+      </div>
+      <div class="phone"><div class="screen">
+        <iframe data-src="../svet-atlantis/index.html" title="SVET Атлантида" loading="lazy"></iframe>
+        <div class="tap-catch"><div class="play">▶</div><span>нажми, чтобы оживить</span></div>
+      </div></div>
+      <div class="meta">
+        <div class="row"><div class="lab">Палитра</div><div class="val">Звёздное небо → сумеречный лес → биолюминесцентная бездна; циан и тёплое золото</div></div>
+        <div class="row"><div class="lab">Фишка</div><div class="val">Спуск сквозь миры: в небе, на земле и под водой ловишь шесть искр-желаний — глубина открывает вопрос</div></div>
+        <div class="row"><div class="lab">Вайб</div><div class="val">Кинематографично и таинственно — сделан под ваш реальный вечер в SVET</div></div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="../svet-atlantis/index.html" target="_blank" rel="noopener">Открыть на весь экран ↗</a>
+      </div>
+    </article>
+
+  </div>
+
+  <p class="footer-note">Все пять — готовые, проверенные версии, каждая лежит в своей папке (<b>boarding-pass</b>, <b>retro-game</b>, <b>love-letter</b>, <b>treasure-map</b>, <b>svet-atlantis</b>) и остаётся у тебя в запасе. Когда определишься с фаворитом — напиши <b>номер</b>, и мы вылижем его до идеала: настоящие детали свидания, звук, микроанимации. QR-код на открытке трогать не придётся — просто направим его на выбранную папку.</p>
+
+</div>
+
+<script>
+/* Ленивое «оживление»: iframe грузится только по нажатию — так галерея открывается
+   быстро и не запускает четыре звука/анимации разом. */
+document.querySelectorAll('.tap-catch').forEach(catcher=>{
+  const screen=catcher.closest('.screen');
+  const iframe=screen.querySelector('iframe');
+  function activate(){
+    if(!iframe.src){ iframe.src=iframe.dataset.src; }
+    catcher.classList.add('hidden');
+  }
+  catcher.addEventListener('click',activate);
+});
+</script>
+</body>
+</html>

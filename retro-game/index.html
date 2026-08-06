@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0714">
+<title>QUEST: СВИДАНИЕ</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Handjet:wght@400..900&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#0a0714;
+    --bg2:#120a24;
+    --ink:#eae6ff;
+    --dim:#9c8fd6;
+    --grid:rgba(126,86,214,.14);
+    --cyan:#37e8e0;
+    --lime:#7bf24a;
+    --yellow:#ffd23f;
+    --magenta:#ff3d9a;
+    --red:#ff4b4b;
+    --scan:rgba(0,0,0,.28);
+    --edge:#2a1c4d;
+    --safe-t:env(safe-area-inset-top,0px);
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px);
+    --safe-r:env(safe-area-inset-right,0px);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+
+  body{
+    font-family:'Handjet',ui-monospace,'Courier New',monospace;
+    background:radial-gradient(120% 90% at 50% -10%, #1a1036 0%, #0a0714 55%, #05030c 100%);
+    color:var(--ink);
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:calc(14px + var(--safe-t)) calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l));
+    overflow-x:hidden;
+    -webkit-font-smoothing:none;
+    letter-spacing:.5px;
+  }
+
+  /* ---------- arcade cabinet frame ---------- */
+  .device{
+    position:relative;
+    width:100%;
+    max-width:392px;
+    aspect-ratio:9/17;
+    max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 20px);
+    border-radius:26px;
+    padding:16px 14px 20px;
+    background:linear-gradient(180deg,#211538,#160d29 60%,#0d0720);
+    box-shadow:
+      inset 0 0 0 2px #3a2668,
+      inset 0 0 0 6px #16102c,
+      0 0 0 2px #05030c,
+      0 26px 60px rgba(0,0,0,.65),
+      0 0 60px rgba(126,86,214,.20);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .brand{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:10px;letter-spacing:2px;color:var(--dim);
+    text-transform:uppercase;padding:0 4px;flex:0 0 auto;
+  }
+  .brand-r{display:flex;align-items:center;gap:10px}
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--lime);
+    box-shadow:0 0 8px var(--lime), 0 0 2px #fff inset;
+    animation:pwr 2.4s steps(2) infinite;
+  }
+  @keyframes pwr{50%{opacity:.35}}
+
+  /* mute toggle styled as a tiny cabinet button */
+  .mute{
+    font-family:inherit;font-size:13px;line-height:1;
+    color:var(--dim);background:rgba(126,86,214,.12);
+    border:0;border-radius:6px;padding:5px 7px;cursor:pointer;
+    box-shadow:inset 0 0 0 1px var(--edge);
+    transition:filter .12s, color .12s;
+  }
+  .mute:hover{filter:brightness(1.25)}
+  .mute[aria-pressed="true"]{color:var(--red)}
+
+  /* ---------- CRT screen ---------- */
+  .crt{
+    position:relative;
+    flex:1 1 auto;
+    border-radius:12px;
+    overflow:hidden;
+    background:linear-gradient(180deg,var(--bg2),var(--bg));
+    box-shadow:
+      inset 0 0 0 2px #060310,
+      inset 0 0 40px rgba(0,0,0,.7),
+      inset 0 0 90px rgba(6,3,16,.9);
+    image-rendering:pixelated;
+    isolation:isolate;
+  }
+  .crt::before{ /* pixel grid */
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:16px 16px;
+    mix-blend-mode:screen;opacity:.6;
+  }
+  .crt::after{ /* scanlines + vignette */
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:7;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 2px, var(--scan) 2px 3px),
+      radial-gradient(120% 120% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%);
+    animation:flick 5s steps(30) infinite;
+  }
+  @keyframes flick{0%,97%{opacity:1}98%{opacity:.85}99%{opacity:1}}
+
+  #fx{position:absolute;inset:0;z-index:8;pointer-events:none}
+
+  /* ---------- screens ---------- */
+  .screen{
+    position:absolute;inset:0;z-index:3;
+    display:none;flex-direction:column;
+    padding:22px 18px;
+    text-align:center;
+  }
+  .screen.on{display:flex;animation:boot .32s steps(4) both}
+  @keyframes boot{
+    0%{opacity:0;transform:scale(.985) translateY(4px);filter:brightness(2)}
+    100%{opacity:1;transform:none;filter:none}
+  }
+
+  .neon{ text-shadow:0 0 1px currentColor, 0 0 8px currentColor; }
+
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:4px}
+
+  /* ===== TITLE ===== */
+  #s-title{justify-content:space-between;cursor:pointer;border:0;width:100%;
+    font-family:inherit;color:inherit;background:none;text-align:center}
+  .marquee{
+    font-size:8px;letter-spacing:3px;color:var(--magenta);
+    text-transform:uppercase;margin-top:2px;
+  }
+  .title-mid{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:6px}
+  .qtag{font-size:9px;letter-spacing:5px;color:var(--yellow);text-transform:uppercase}
+  h1{
+    font-weight:800;line-height:1.05;
+    font-size:clamp(28px,11vw,44px);
+    letter-spacing:3px;color:var(--cyan);
+  }
+  h1 .sub{display:block;font-size:.5em;color:var(--magenta);letter-spacing:6px;margin-top:8px}
+
+  .hero-wrap{position:relative;display:grid;place-items:center;margin:2px 0}
+  .hero-shadow{
+    position:absolute;bottom:-14px;width:52px;height:8px;border-radius:50%;
+    background:rgba(0,0,0,.55);filter:blur(2px);
+    animation:sh 1.6s ease-in-out infinite;
+  }
+  .bob{animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-9px)}}
+  @keyframes sh{50%{transform:scaleX(.72);opacity:.6}}
+
+  .press{
+    font-size:13px;letter-spacing:3px;color:var(--ink);
+    text-transform:uppercase;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  .coin{font-size:8px;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+  .credit{
+    display:flex;justify-content:space-between;
+    font-size:7px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase;
+  }
+
+  /* ===== HUD ===== */
+  .hud{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:8px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--dim);flex:0 0 auto;
+  }
+  .hud b{color:var(--cyan);font-weight:600}
+  .hp{display:flex;gap:3px}
+  .hp i{color:var(--red);font-style:normal;font-size:11px;line-height:1;text-shadow:0 0 6px var(--red)}
+  .lvl{color:var(--yellow)}
+
+  /* ===== QUEST ===== */
+  #s-quest{padding-top:16px}
+  .qhead{flex:0 0 auto;margin-top:14px}
+  .qkicker{font-size:8px;letter-spacing:4px;color:var(--yellow);text-transform:uppercase}
+  .qbig{
+    font-weight:700;font-size:clamp(17px,6.3vw,23px);line-height:1.18;
+    color:var(--ink);margin-top:10px;letter-spacing:1px;
+  }
+  .qbig em{color:var(--magenta);font-style:normal}
+
+  .arena{
+    position:relative;flex:1 1 auto;margin:10px 0 6px;min-height:0;
+  }
+  .hero-mini{position:absolute;left:50%;bottom:6px;transform:translateX(-50%)}
+  .hero-mini .bob{animation-duration:1.9s}
+
+  /* escaping ghost = НЕТ */
+  .ghost{
+    position:absolute;left:0;top:0;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:6px 8px 4px;border-radius:6px;cursor:pointer;
+    background:rgba(255,61,154,.06);
+    border:0;font-family:inherit;
+    transition:left .16s steps(4), top .16s steps(4), transform .12s steps(2), opacity .3s;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    animation:gfloat 2.2s ease-in-out infinite;
+    z-index:4;
+  }
+  @keyframes gfloat{50%{transform:translateY(-5px)}}
+  .ghost .lbl{
+    font-size:11px;font-weight:700;letter-spacing:2px;color:var(--magenta);
+    text-transform:uppercase;text-shadow:1px 1px 0 #000,0 0 8px var(--magenta);
+  }
+  .taunt{
+    position:absolute;left:50%;top:2px;transform:translateX(-50%);
+    font-size:8px;letter-spacing:1.5px;color:var(--magenta);
+    text-transform:uppercase;white-space:nowrap;opacity:0;
+    text-shadow:0 0 6px var(--magenta);z-index:5;
+  }
+  .taunt.show{animation:pop .9s ease-out}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,4px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+
+  /* ДА power-up button */
+  .btn-yes{
+    flex:0 0 auto;position:relative;
+    font-family:inherit;font-weight:700;font-size:17px;letter-spacing:3px;
+    text-transform:uppercase;color:#06210a;
+    background:var(--lime);
+    border:0;border-radius:8px;
+    padding:15px 20px;margin:4px 6px 2px;cursor:pointer;
+    box-shadow:
+      0 6px 0 #2f7a17,
+      0 0 0 2px #0a2b0f,
+      0 0 18px rgba(123,242,74,.55);
+    transition:transform .12s steps(2), box-shadow .12s steps(2), filter .1s, padding .2s, font-size .2s;
+    animation:yespulse 1.5s ease-in-out infinite;
+  }
+  .btn-yes:hover{filter:brightness(1.08)}
+  .btn-yes:active{transform:translateY(4px);box-shadow:0 2px 0 #2f7a17,0 0 0 2px #0a2b0f,0 0 22px rgba(123,242,74,.7)}
+  .btn-yes .star{position:absolute;top:-8px;right:-6px;font-size:14px;animation:spin 1.4s steps(8) infinite}
+  @keyframes spin{100%{transform:rotate(360deg)}}
+  @keyframes yespulse{50%{box-shadow:0 6px 0 #2f7a17,0 0 0 2px #0a2b0f,0 0 30px rgba(123,242,74,.85)}}
+  .hint{font-size:8px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-top:2px}
+
+  /* ===== WIN ===== */
+  #s-win{justify-content:flex-start;gap:2px}
+  .win-title{
+    font-weight:700;font-size:clamp(30px,12vw,46px);letter-spacing:3px;
+    color:var(--yellow);margin-top:8px;
+    animation:winpop .5s steps(4) both, winhue 3s steps(6) .5s infinite;
+  }
+  @keyframes winpop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+  @keyframes winhue{50%{color:var(--cyan)}}
+  .win-sub{font-size:9px;letter-spacing:4px;color:var(--lime);text-transform:uppercase;margin-top:2px}
+
+  .reward-box{
+    margin-top:14px;text-align:left;
+    border:2px solid var(--edge);border-radius:8px;
+    background:rgba(126,86,214,.06);
+    box-shadow:inset 0 0 0 2px #0b0720, 0 0 18px rgba(126,86,214,.15);
+    padding:12px 12px 14px;
+  }
+  .reward-hd{
+    font-size:8px;letter-spacing:3px;color:var(--yellow);text-transform:uppercase;
+    display:flex;align-items:center;gap:6px;margin-bottom:10px;
+  }
+  .reward-hd::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--edge) 0 4px,transparent 4px 8px)}
+  .slot{
+    display:flex;align-items:center;gap:11px;
+    padding:8px 6px;border-radius:6px;
+  }
+  .slot + .slot{border-top:1px dashed rgba(126,86,214,.25)}
+  .slot canvas{flex:0 0 auto;image-rendering:pixelated}
+  .slot .meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .slot .k{font-size:7.5px;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+  .slot .v{font-size:13px;letter-spacing:.5px;color:var(--ink);font-weight:600}
+
+  .sign{
+    margin-top:13px;font-size:11px;line-height:1.5;letter-spacing:.5px;color:var(--dim);
+    padding:0 4px;
+  }
+  .sign b{color:var(--magenta);font-weight:600}
+
+  .newgame{
+    margin-top:auto;align-self:center;
+    font-family:inherit;font-size:9px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--cyan);background:none;border:0;cursor:pointer;padding:12px;
+    opacity:.85;
+  }
+  .newgame:hover{opacity:1;text-shadow:0 0 8px var(--cyan)}
+
+  @media (prefers-reduced-motion:reduce){
+    .bob,.hero-shadow,.press,.dot,.crt::after,.ghost,.btn-yes,.btn-yes .star,.win-title{
+      animation:none!important
+    }
+    .press{opacity:1}
+    .screen.on{animation:none}
+    .ghost{transition:left .05s, top .05s, opacity .2s}
+  }
+</style>
+</head>
+<body>
+<script>
+/* ============================================================
+   CONFIG — здесь можно спокойно менять весь текст приглашения.
+   Ничего, кроме этого блока, править для персонализации не нужно.
+   ============================================================ */
+window.CONFIG = {
+  recipientName: "София",                       // имя (в подписи/приветствии)
+  petName:       "",                            // ласковое обращение (пусто — без клички)
+  question:      "Пойдёшь со мной на свидание?", // главный вопрос уровня
+  when:          "В эту субботу",               // строка «Когда»
+  where:         "Уютная кофейня на углу ☕",     // строка «Где»
+  time:          "в 19:00",                      // строка «Во сколько»
+  // тёплая финальная строка от первого лица (можно с эмодзи ♥):
+  note:          "Ты прошла мой единственный уровень — тот, ради которого он и делался. Считаю часы до встречи.",
+  signature:     "— Николай ♥",                 // подпись под запиской
+  startMuted:    false                           // true — стартовать с выключенным звуком
+};
+</script>
+
+<div class="device" role="application" aria-label="Ретро-игра: приглашение на свидание">
+  <div class="brand">
+    <span>◄ 1&nbsp;PLAYER</span>
+    <span class="brand-r">
+      <button class="mute" id="mute" type="button" aria-pressed="false" aria-label="Выключить звук" title="Звук">♪</button>
+      <span class="dot" aria-hidden="true"></span>
+      <span>HI&nbsp;∞</span>
+    </span>
+  </div>
+
+  <div class="crt">
+    <canvas id="fx" width="360" height="620" aria-hidden="true"></canvas>
+
+    <!-- STATE 1: TITLE -->
+    <button class="screen on" id="s-title" type="button" aria-label="Начать игру">
+      <div>
+        <div class="marquee neon">★ insert ♥ coin ★</div>
+      </div>
+
+      <div class="title-mid">
+        <div class="qtag neon">quest</div>
+        <h1 class="neon">СВИДАНИЕ<span class="sub">LEVEL: LOVE</span></h1>
+        <div class="hero-wrap">
+          <canvas class="bob" id="hero1" width="88" height="80" aria-hidden="true"></canvas>
+          <div class="hero-shadow" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="press">▸ press start ◂</div>
+        <div class="coin" id="startHint" style="margin-top:10px"></div>
+      </div>
+
+      <div class="credit"><span>©2026 николай</span><span>score 000000</span></div>
+    </button>
+
+    <!-- STATE 2: QUEST -->
+    <section class="screen" id="s-quest" aria-label="Уровень с вопросом">
+      <div class="hud">
+        <span>score <b id="score">000000</b></span>
+        <span class="lvl">stage 1-1</span>
+        <span class="hp" aria-label="жизни">1UP <i>♥</i><i>♥</i><i>♥</i></span>
+      </div>
+
+      <div class="qhead">
+        <div class="qkicker neon">▸ final boss ◂</div>
+        <div class="qbig" id="question"></div>
+      </div>
+
+      <div class="arena" id="arena">
+        <div class="taunt" id="taunt" aria-hidden="true"></div>
+        <button class="ghost" id="ghost" type="button" aria-label="Ответить «Нет» (кнопка убегает)">
+          <canvas id="ghostc" width="52" height="56" aria-hidden="true"></canvas>
+          <span class="lbl">нет</span>
+        </button>
+        <div class="hero-mini" aria-hidden="true">
+          <canvas class="bob" id="hero2" width="60" height="54"></canvas>
+        </div>
+      </div>
+
+      <button class="btn-yes" id="yes" type="button" aria-label="Ответить «Да»">
+        <span class="star" aria-hidden="true">✦</span>ДА
+      </button>
+      <div class="hint" id="yesHint">жми ДА, чтобы забрать награду ★</div>
+    </section>
+
+    <!-- STATE 3: WIN -->
+    <section class="screen" id="s-win" aria-label="Победный экран" role="dialog" aria-live="polite">
+      <div class="win-title">YOU WIN!</div>
+      <div class="win-sub">★ quest complete ★</div>
+
+      <div class="reward-box">
+        <div class="reward-hd">quest reward</div>
+        <div class="slot"><canvas id="ic1" width="52" height="52" aria-hidden="true"></canvas>
+          <div class="meta"><span class="k">когда</span><span class="v" id="rWhen"></span></div></div>
+        <div class="slot"><canvas id="ic2" width="52" height="52" aria-hidden="true"></canvas>
+          <div class="meta"><span class="k">где</span><span class="v" id="rWhere"></span></div></div>
+        <div class="slot"><canvas id="ic3" width="52" height="52" aria-hidden="true"></canvas>
+          <div class="meta"><span class="k">во сколько</span><span class="v" id="rTime"></span></div></div>
+      </div>
+
+      <p class="sign"><span id="note"></span> <br><b id="sign"></b></p>
+
+      <button class="newgame" id="again" type="button" aria-label="Пройти ещё раз">↺ ещё разок</button>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var CFG = window.CONFIG;
+  var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function id(x){ return document.getElementById(x); }
+
+  /* ---------- заполняем текст из CONFIG ---------- */
+  id('startHint').textContent = 'нажми, чтобы начать' + (CFG.petName ? ', ' + CFG.petName : '');
+  // главный вопрос: последнее слово выделяем розовым (em)
+  (function(){
+    var q = String(CFG.question).trim();
+    var m = q.match(/^(.*\s)(\S+)$/);
+    var host = id('question');
+    if(m){
+      host.appendChild(document.createTextNode(m[1]));
+      var em = document.createElement('em');
+      em.textContent = m[2];
+      host.appendChild(em);
+    } else {
+      host.textContent = q;
+    }
+  })();
+  id('rWhen').textContent = CFG.when;
+  id('rWhere').textContent = CFG.where;
+  id('rTime').textContent = CFG.time;
+  id('note').innerHTML = 'P.S. ' + escapeHtml(CFG.note);
+  id('sign').textContent = CFG.signature;
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>]/g, function(c){
+      return c==='&'?'&amp;':c==='<'?'&lt;':'&gt;';
+    });
+  }
+
+  /* ---------- pixel sprite renderer ---------- */
+  function draw(cv, map, colors, scale){
+    var ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    var rows = map.length, cols = map[0].length;
+    scale = scale || Math.floor(Math.min(cv.width/cols, cv.height/rows));
+    var ox = Math.floor((cv.width - cols*scale)/2);
+    var oy = Math.floor((cv.height - rows*scale)/2);
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(var y=0;y<rows;y++){
+      for(var x=0;x<cols;x++){
+        var c = map[y][x];
+        if(c===' '||c==='.') continue;
+        var col = colors[c];
+        if(!col) continue;
+        ctx.fillStyle = col;
+        ctx.fillRect(ox+x*scale, oy+y*scale, scale, scale);
+      }
+    }
+  }
+
+  var HEART = [
+    "..XX...XX..",".XhhX.XhhX.","XhhhhXhhhhX","XhhhhhhhhhX","XhhhhhhhhhX",
+    "OXhhhhhhhXO",".OXhhhhhXO.","..OXhhhXO..","...OXhXO...","....OXO....",".....O....."
+  ];
+  var HEART_HI = { X:'#ff4b4b', h:'#ffb3b3', O:'#c11f3d' };
+
+  var GHOST = [
+    "..XXXX..",".XXXXXX.","XXXXXXXX","XwwXwwXX","XwpXwpXX","XXXXXXXX","XXXXXXXX","X.XX.XX."
+  ];
+  var GHOST_COL = { X:'#ff3d9a', w:'#ffffff', p:'#2a0a1e' };
+
+  var CAL = [".X...X.","XXXXXXX","XyyyyyX","XyXyXyX","XyyyyyX","XyXyXyX","XXXXXXX"];
+  var CAL_COL = { X:'#37e8e0', y:'#0a2e2c' };
+
+  var PIN = ["..XXX..",".XXXXX.","XXwwwXX","XXwmwXX",".XXwXX.","..XXX..","...X...","...X..."];
+  var PIN_COL = { X:'#ff3d9a', w:'#ffe3f1', m:'#2a0a1e' };
+
+  var CLK = ["..XXX..",".XyyyX.","XyyXyyX","XyyXXyX","XyyyyXX",".XyyyX.","..XXX.."];
+  var CLK_COL = { X:'#ffd23f', y:'#332400' };
+
+  draw(id('hero1'), HEART, HEART_HI, 7);
+  draw(id('hero2'), HEART, HEART_HI, 4);
+  draw(id('ghostc'), GHOST, GHOST_COL, 6);
+  draw(id('ic1'), CAL, CAL_COL, 7);
+  draw(id('ic2'), PIN, PIN_COL, 6);
+  draw(id('ic3'), CLK, CLK_COL, 7);
+
+  /* ---------- audio (web audio, square wave) ---------- */
+  var actx = null, muted = !!CFG.startMuted;
+  function AC(){
+    if(actx) return actx;
+    try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ actx = null; }
+    return actx;
+  }
+  function tone(freq, start, dur, type, vol){
+    if(muted) return;
+    var ac = AC(); if(!ac) return;
+    if(ac.state === 'suspended') ac.resume();
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type||'square'; o.frequency.value = freq;
+    var t0 = ac.currentTime + start;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol||0.14, t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0+dur+0.02);
+  }
+  function coin(){ tone(987.77,0,0.07,'square',.13); tone(1318.5,0.07,0.16,'square',.13); }
+  function blip(){ tone(196,0,0.05,'square',.10); tone(147,0.05,0.08,'sawtooth',.08); }
+  function fanfare(){
+    var seq=[[523.25,.00,.12],[659.25,.12,.12],[783.99,.24,.12],[1046.5,.36,.18],
+             [880,.56,.10],[1046.5,.66,.10],[1318.5,.76,.34]];
+    seq.forEach(function(n){ tone(n[0],n[1],n[2],'square',.13); });
+    tone(783.99,.36,.5,'triangle',.07);
+    tone(523.25,.76,.5,'triangle',.08);
+  }
+
+  /* ---------- mute button ---------- */
+  var muteBtn = id('mute');
+  function renderMute(){
+    muteBtn.textContent = muted ? '♪̸' : '♪';
+    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    muteBtn.setAttribute('aria-label', muted ? 'Включить звук' : 'Выключить звук');
+  }
+  renderMute();
+  muteBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    muted = !muted;
+    renderMute();
+    if(!muted){ AC(); coin(); } // короткий бип-подтверждение при включении
+  });
+
+  /* ---------- state machine ---------- */
+  var screens = { title:id('s-title'), quest:id('s-quest'), win:id('s-win') };
+  function show(name){
+    Object.keys(screens).forEach(function(k){ screens[k].classList.toggle('on', k===name); });
+  }
+
+  id('s-title').addEventListener('click', function(){
+    AC(); coin(); show('quest');
+  });
+
+  /* ---------- ghost «НЕТ»: вечно неуловим, всегда убегает из-под курсора ---------- */
+  var ghost = id('ghost'), arena = id('arena'), taunt = id('taunt'), scoreEl = id('score');
+  var questScreen = id('s-quest');
+  var lastIdx = -1, misses = 0, score = 0, lastDodge = 0, lastMouse = {x:-9999, y:-9999};
+  var taunts = ['мимо!','не так быстро','8-bit нет','ищи в поле','ой всё','промах','no escape для НЕТ','+combo!'];
+
+  function setScore(n){
+    var s = '' + n;
+    while(s.length < 6) s = '0'+s;
+    scoreEl.textContent = s;
+  }
+
+  function place(instant){
+    var aw = arena.clientWidth, ah = arena.clientHeight;
+    var gw = ghost.offsetWidth || 64, gh = ghost.offsetHeight || 70;
+    var cols = 4, rows = 3;
+    var maxX = Math.max(0, aw - gw), maxY = Math.max(0, ah - gh - 8);
+    var arect = arena.getBoundingClientRect();
+    var cellX = function(i){ var c=i%cols; return cols>1 ? Math.round(c*(maxX/(cols-1))) : 0; };
+    var cellY = function(i){ var r=Math.floor(i/cols); return rows>1 ? Math.round(r*(maxY/(rows-1))) : 0; };
+    // кандидаты — все клетки, кроме предыдущей
+    var cand = [];
+    for(var i=0;i<cols*rows;i++){ if(!(i===lastIdx && cols*rows>1)) cand.push(i); }
+    // отбрасываем клетки рядом с курсором (чтобы призрак всегда уходил ОТ мыши),
+    // а среди дальних выбираем СЛУЧАЙНО — чтобы прыжки были каждый раз в разные места
+    var far = cand.filter(function(i){
+      var vx = arect.left + cellX(i) + gw/2, vy = arect.top + cellY(i) + gh/2;
+      return (vx-lastMouse.x)*(vx-lastMouse.x) + (vy-lastMouse.y)*(vy-lastMouse.y) > 150*150;
+    });
+    var pool = far.length ? far : cand;
+    var best = pool[Math.floor(Math.random()*pool.length)];
+    lastIdx = best;
+    var x = cellX(best), y = cellY(best);
+    if(instant){ ghost.style.transition='none'; }
+    ghost.style.left = x+'px';
+    ghost.style.top = y+'px';
+    if(instant){ ghost.offsetWidth; ghost.style.transition=''; }
+  }
+
+  function dodge(e){
+    if(e){ e.preventDefault(); e.stopPropagation();
+      if(typeof e.clientX === 'number'){ lastMouse.x = e.clientX; lastMouse.y = e.clientY; }
+      else if(e.touches && e.touches[0]){ lastMouse.x = e.touches[0].clientX; lastMouse.y = e.touches[0].clientY; }
+    }
+    // объединяем «дубли» событий (pointer+mouse) от одного тыка
+    var now = Date.now();
+    if(now - lastDodge < 90) return;
+    lastDodge = now;
+
+    misses++;
+    score += 137;
+    setScore(score);
+
+    place(false);
+    blip();
+    taunt.textContent = '★ ' + taunts[misses % taunts.length] + ' ×' + misses;
+    taunt.classList.remove('show'); void taunt.offsetWidth; taunt.classList.add('show');
+  }
+
+  // pointerenter/pointerdown ловят тач/перо/мышь; touchstart — тач; focus/keydown — клавиатура.
+  ghost.addEventListener('pointerenter', dodge, {passive:false});
+  ghost.addEventListener('pointerdown', dodge, {passive:false});
+  ghost.addEventListener('touchstart', dodge, {passive:false});
+  ghost.addEventListener('focus', dodge);
+  ghost.addEventListener('keydown', function(e){
+    if(e.key==='Enter'||e.key===' '){ dodge(e); }
+  });
+
+  // призрак ВЕЧНО убегает из-под курсора: как только он подбирается ближе ~105px,
+  // призрак мгновенно перепрыгивает в другую клетку сетки. Поймать невозможно.
+  document.addEventListener('mousemove', function(e){
+    if(!questScreen.classList.contains('on')) return;
+    lastMouse.x = e.clientX; lastMouse.y = e.clientY;
+    var r = ghost.getBoundingClientRect();
+    if(!r.width) return;
+    var dx = e.clientX - (r.left + r.width/2);
+    var dy = e.clientY - (r.top + r.height/2);
+    if(dx*dx + dy*dy < 105*105){ dodge(); }
+  });
+
+  /* при входе в quest — расставляем призрака заново */
+  new MutationObserver(function(){
+    if(questScreen.classList.contains('on')){
+      requestAnimationFrame(function(){ place(true); });
+    }
+  }).observe(questScreen, {attributes:true, attributeFilter:['class']});
+  window.addEventListener('resize', function(){
+    if(questScreen.classList.contains('on')) place(true);
+  });
+
+  /* YES -> win */
+  id('yes').addEventListener('click', function(){
+    fanfare();
+    show('win');
+    if(!reduce) burst();
+  });
+
+  /* полный сброс: очки/промахи в ноль, призрак снова в активной игре */
+  id('again').addEventListener('click', function(){
+    misses = 0; score = 0; setScore(0); lastIdx = -1;
+    if(raf){ cancelAnimationFrame(raf); raf = null; }
+    cx.clearRect(0,0,cv.width,cv.height);
+    show('title');
+  });
+
+  /* ---------- pixel confetti ---------- */
+  var cv = id('fx'), cx = cv.getContext('2d');
+  cx.imageSmoothingEnabled = false;
+  var parts = [], raf = null;
+
+  function fit(){
+    var r = cv.getBoundingClientRect();
+    cv.width = Math.max(1, Math.round(r.width));
+    cv.height = Math.max(1, Math.round(r.height));
+    cx.imageSmoothingEnabled = false;
+  }
+  fit();
+  window.addEventListener('resize', fit);
+
+  var COLORS = ['#37e8e0','#7bf24a','#ffd23f','#ff3d9a','#ff4b4b','#eae6ff'];
+  function burst(){
+    fit();
+    parts = [];
+    var N = 140;
+    for(var i=0;i<N;i++){
+      parts.push({
+        x: cv.width*(0.2+0.6*Math.random()),
+        y: -10 - Math.random()*cv.height*0.4,
+        s: 4 + Math.floor(Math.random()*4),
+        vx: (Math.random()-0.5)*1.4,
+        vy: 1.4 + Math.random()*2.6,
+        c: COLORS[i % COLORS.length],
+        life: 1
+      });
+    }
+    if(raf) cancelAnimationFrame(raf);
+    var frames = 0;
+    (function loop(){
+      frames++;
+      cx.clearRect(0,0,cv.width,cv.height);
+      var alive = 0;
+      for(var i=0;i<parts.length;i++){
+        var p = parts[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.02;
+        if(frames > 150) p.life -= 0.02;
+        if(p.y < cv.height+10 && p.life > 0){
+          alive++;
+          cx.globalAlpha = Math.max(0, p.life);
+          cx.fillStyle = p.c;
+          cx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+        }
+      }
+      cx.globalAlpha = 1;
+      if(alive > 0) raf = requestAnimationFrame(loop);
+      else { cx.clearRect(0,0,cv.width,cv.height); raf = null; }
+    })();
+  }
+
+  setScore(0);
+})();
+</script>
+</body>
+</html>
